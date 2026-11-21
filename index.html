@@ -1622,6 +1622,20 @@ html[data-theme="dark"] .qs-tile .up{color:#86c4a2;} html[data-theme="dark"] .qs
 @keyframes afqUp{from{transform:translateY(40px)}to{transform:none}}
 .afq-sheet{background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:12px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.25);border:1px solid var(--line);animation:afqUp .2s;}
 @media(min-width:700px){ .afq-ov{align-items:center;} .afq-sheet{border-radius:20px;} }
+/* several phone numbers per person */
+.phones-ed .ph-row{display:flex;gap:6px;align-items:center;margin-bottom:8px;}
+.phones-ed .ph-n{flex:1;min-width:0;width:auto;margin:0 !important;text-align:left;padding:10px 8px;}
+.phones-ed .ph-l{width:auto;max-width:96px;flex:none;margin:0 !important;padding:10px 6px;border:1px solid var(--line);border-radius:10px;font-family:'Cairo',sans-serif;font-size:15px;background:var(--input);color:var(--ink);}
+.phones-ed .ph-wa,.phones-ed .ph-del{flex:none;width:auto;border:1px solid var(--line);background:var(--input);color:var(--ink);border-radius:10px;padding:8px 7px;font:inherit;font-size:1rem;cursor:pointer;line-height:1.2;white-space:nowrap;box-shadow:none;margin:0;}
+.phones-ed .ph-wa:not(.on){opacity:.45;filter:grayscale(1);}
+.phones-ed .ph-wa.on{background:#25D366;border-color:#1ea952;box-shadow:0 0 0 2px rgba(37,211,102,.3);}
+.phones-ed .ph-add{font-size:.82rem;padding:5px 12px;border-style:dashed;width:auto;}
+.phones-ed .ph-hint{font-size:.74rem;color:var(--muted);margin-top:6px;}
+.ph-more{border:none;background:var(--gold-soft);color:var(--chip-ink);border-radius:10px;padding:0 7px;font:inherit;font-size:.72rem;cursor:pointer;width:auto;margin:0;}
+.tp-opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;text-decoration:none;color:var(--ink);background:var(--input);}
+.tp-opt b{font-size:1.02rem;}
+.tp-opt small{display:block;font-size:.76rem;color:var(--muted);}
+.tp-opt .go{margin-inline-start:auto;font-size:1.25rem;}
 .afq-sheet .grab{width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 10px;}
 .afq-sheet h3{margin:0 0 2px;font-size:1.02rem;}
 .afq-sheet .q{font-size:.78rem;color:var(--muted);margin-bottom:8px;}
@@ -2070,8 +2084,8 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
     <h2>إضافة خادم جديد</h2>
     <label>اسم الخادم</label>
     <div style="margin:6px 0 12px;"><input type="text" id="newServantName" placeholder="اكتب الاسم هنا"></div>
-    <label>رقم التليفون (اختياري)</label>
-    <div style="margin:6px 0 12px;"><input type="text" id="newServantPhone" placeholder="01xxxxxxxxx"></div>
+    <label>📞 أرقام التليفون (اختياري)</label>
+    <div id="newServantPhone" style="margin:6px 0 12px;"></div>
     <label>الاجتماعات التي يشترك فيها</label>
     <div class="group-grid" id="newServantGroups"></div>
     <div id="newServantDaysBox" style="display:none;margin-top:8px;">
@@ -3805,7 +3819,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '17-Nov-2026 B';
+const APP_VERSION = '21-Nov-2026 A';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -3891,7 +3905,7 @@ async function flushAudit(){
   if(!ok){ pendingAudit = batch.concat(pendingAudit); setTimeout(flushAudit, 8000); }
   else if(pendingAudit.length) flushAudit();
 }
-const FIELD_LABELS = { name:'الاسم', phone:'التليفون', birthDate:'تاريخ الميلاد', area:'المنطقة', address:'العنوان', mapLoc:'مكان البيت على الخريطة', groups:'الاجتماعات',
+const FIELD_LABELS = { name:'الاسم', phone:'رقم الواتساب', phoneLabel:'نوع رقم الواتساب', morePhones:'تليفونات تانية', birthDate:'تاريخ الميلاد', area:'المنطقة', address:'العنوان', mapLoc:'مكان البيت على الخريطة', groups:'الاجتماعات',
   church:'الكنيسة', confessionFather:'أب الاعتراف', confessionChurch:'كنيسة أب الاعتراف', occupation:'الوظيفة', workplace:'مكان العمل', spouseName:'اسم الزوج/الزوجة', children:'الأبناء',
   status:'الحالة', statusDate:'تاريخ النقل', statusNote:'ملاحظة النقل', lastVisitDate:'تاريخ آخر افتقاد', lastVisitType:'نوع الافتقاد', visits:'سجل الافتقاد', bdGreet:'تهنئة عيد الميلاد', servDays:'مطلوب يحضر اجتماع الخدام' };
 const AUDIT_IGNORE = new Set(['id','photo','photoVer','personCode','code','lastEditedBy','lastEditedAt','statusBy','addedBy','addedAt']);
@@ -3901,6 +3915,7 @@ function auditVal(k, v){
   if(k === 'status') return (MOVE_REASONS[v] || {}).label || v;
   if(k === 'servDays') return SERV_DAYS[v] || v;
   if(k === 'visits' && Array.isArray(v)){ const n = v.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]; return `${v.length} افتقاد · آخرهم ${n.date}${n.type ? ' — '+n.type : ''}`; }
+  if(k === 'morePhones' && Array.isArray(v)) return v.map(p=>p.n + (p.l ? ' ('+p.l+')' : '')).join(' / ');
   if(k === 'bdGreet') return v.y ? `اتبعتت ${v.y}${v.by ? ' ('+v.by+')' : ''}` : '—';
   if(typeof v === 'object') return JSON.stringify(v);
   return String(v);
@@ -4381,7 +4396,7 @@ function afqByAvatar(name, size){
 function afqRowHtml(r, multi){
   const s = r.s, f = r.f;
   const phones = can('phones');
-  const tel = phones && s.phone ? String(s.phone).replace(/[^\d+]/g,'') : '';
+  const tel = phones ? personTel(s) : '';
   const wa = phones && waNumber(s.phone);
   const lvl = f ? f.level : '';
   const chip = multi && f ? ` <span class="chip g-${f.gid}">${escHtml(groupName(f.gid))}</span>` : '';
@@ -4395,7 +4410,7 @@ function afqRowHtml(r, multi){
       ${f && f.dots.length ? `<div class="follow-dots" title="آخر الاجتماعات (الأحدث على اليمين)">${f.dots.map(d=>`<span class="${d?'':'off'}"></span>`).join('')}</div>` : ''}
     </div>
     <div class="follow-acts afq-acts">
-      ${tel ? `<a href="tel:${tel}" data-afq-tel="${s.id}" title="اتصال">📞<span class="afq-al-t"> اتصال</span></a>` : ''}
+      ${tel ? `<a href="tel:${tel}" data-tels="${s.id}" data-afq-tel="${s.id}" title="اتصال">📞<span class="afq-al-t"> اتصال</span></a>` : ''}
       ${wa ? `<button type="button" class="kf-act afq-wa" data-afq-wa="${s.id}" title="رسالة واتساب">💬<span class="afq-al-t"> واتساب</span></button>` : ''}
       ${mapsUrl(s) ? `<a href="${mapsUrl(s)}" target="_blank" rel="noopener" title="العنوان على جوجل ماب">📍<span class="afq-al-t"> الخريطة</span></a>` : ''}
       ${can('editAfeqad') ? `<button type="button" class="kf-act" data-afq-rec="${s.id}" title="تسجيل افتقاد">🏠<span class="afq-al-t"> سجّل</span></button>` : ''}
@@ -5087,7 +5102,8 @@ document.getElementById('addServantBtn').addEventListener('click', async ()=>{
   const phoneInput = document.getElementById('newServantPhone');
   const name = nameInput.value.trim();
   if(!name){ nameInput.focus(); return; }
-  const phone = phoneInput.value.trim();
+  const phRes = readPhonesEditor(phoneInput);
+  const phone = phRes.phone;
   const address = document.getElementById('newServantAddress').value.trim();
   const area = document.getElementById('newServantArea').value.trim();
   const locRes = readMapLoc(document.getElementById('newServantMapLocBox'));
@@ -5109,6 +5125,8 @@ document.getElementById('addServantBtn').addEventListener('click', async ()=>{
     id: 's_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),
     personCode: generateUniquePersonCode(),
     name, phone, area, address, birthDate, confessionFather, church,
+    ...(phRes.phoneLabel ? { phoneLabel: phRes.phoneLabel } : {}),
+    ...(phRes.morePhones.length ? { morePhones: phRes.morePhones } : {}),
     ...(confRes.name && confRes.church ? { confessionChurch: confRes.church } : {}),
     spouseName, occupation, workplace, children,
     photo: pendingNewServantPhoto,
@@ -5117,7 +5135,7 @@ document.getElementById('addServantBtn').addEventListener('click', async ()=>{
     ...(checked.includes(SERVANTS_GID) && servDays !== 'both' ? { servDays } : {})
   });
   nameInput.value = '';
-  phoneInput.value = '';
+  phoneInput.innerHTML = phonesEditorHtml(null);
   document.getElementById('newServantArea').value = '';
   document.getElementById('newServantAddress').value = '';
   document.getElementById('newServantMapLocBox').innerHTML = mapLocFieldHtml('');
@@ -5190,7 +5208,7 @@ function servantPrintFields(){
   const all = [
     { k:'code', w:6,    label:'الكود',              on:true,  get:s=>s.personCode||'' },
     { k:'photo', w:6,   label:'الصورة',             on:false, photo:true },
-    { k:'phone', w:10,   label:'التليفون',           on:true,  perm:'phones', ltr:true, get:s=>{ const p = String(s.phone||'').trim(); return /^1\d{9}$/.test(p) ? '0' + p : p; } },
+    { k:'phone', w:10,   label:'التليفون',           on:true,  perm:'phones', ltr:true, get:s=>personPhones(s).map(x=>{ const p = x.n; return /^1\d{9}$/.test(p) ? '0' + p : p; }).join(' / ') },
     { k:'groups', w:9,  label:'الاجتماعات',         on:true,  get:(s,vis)=>s.groups.filter(g=>vis.includes(g)).map(groupName).join('، ') },
     { k:'area', w:8,    label:'المنطقة',            on:false, perm:'addresses', get:s=>s.area||'' },
     { k:'address', w:14, label:'العنوان',            on:false, perm:'addresses', get:s=>s.address||'' },
@@ -5339,7 +5357,7 @@ function openServantPrint(){
     const gs = chosenGroups();
     let list = activeServants().filter(s=>s.groups.some(g=>gs.includes(g)));
     const only = wrap.querySelector('#spOnlySearch');
-    if(only && only.checked) list = list.filter(s=>s.name.includes(servantSearchTerm) || (s.phone||'').includes(servantSearchTerm) || (s.area||'').includes(servantSearchTerm));
+    if(only && only.checked) list = list.filter(s=>s.name.includes(servantSearchTerm) || personPhonesText(s).includes(servantSearchTerm) || (s.area||'').includes(servantSearchTerm));
     const sort = wrap.querySelector('#spSort').value;
     const byName = (a,b)=>a.name.localeCompare(b.name,'ar');
     if(sort === 'area') return list.slice().sort((a,b)=>(a.area||'￿').localeCompare(b.area||'￿','ar') || byName(a,b));
@@ -5488,7 +5506,7 @@ function renderServantList(){
   let shown = sortByName(visibleServants.filter(matchesServantGroupFilter));
   if(servantGroupFilter) document.getElementById('servantCount').textContent = shown.length + ' من ' + visibleServants.length;
   if(servantSearchTerm){
-    shown = shown.filter(s=>s.name.includes(servantSearchTerm) || (s.phone||'').includes(servantSearchTerm) || (s.area||'').includes(servantSearchTerm));
+    shown = shown.filter(s=>s.name.includes(servantSearchTerm) || personPhonesText(s).includes(servantSearchTerm) || (s.area||'').includes(servantSearchTerm));
   }
   if(shown.length === 0){
     list.innerHTML = `<div class="empty-note">${servantSearchTerm ? 'مفيش نتايج مطابقة للبحث' : 'مفيش حد في الاجتماع ده'}</div>`;
@@ -5508,7 +5526,7 @@ function renderServantList(){
         ${avatarHtml(s, 44)}
         <div>
         <div class="servant-name">${escHtml(s.name)} ${s.personCode ? `<span class="chip" style="background:var(--ink);color:#fdf8ec;font-size:.65rem;">${escHtml(s.personCode)}</span>` : ''}</div>
-        ${(s.phone && can('phones')) ? `<div style="font-size:.78rem;color:var(--muted);margin-top:2px;">📞 ${escHtml(s.phone)}</div>` : ''}
+        ${can('phones') ? phonesLineHtml(s, 'margin-top:2px;') : ''}
         ${(s.birthDate && can('otherDetails')) ? `<div style="font-size:.78rem;color:var(--muted);">🎂 ${escHtml(s.birthDate)}</div>` : ''}
         ${(s.area && can('addresses')) ? `<div style="font-size:.78rem;color:var(--muted);">🗺️ ${s.address ? escHtml(s.area) : `<a class="map-link" href="${mapsUrl(s)}" target="_blank" rel="noopener" title="افتح على جوجل ماب">${escHtml(s.area)}</a>`}</div>` : ''}
         ${((s.address || s.mapLoc) && can('addresses')) ? `<div style="font-size:.78rem;color:var(--muted);">📍 <a class="map-link" href="${mapsUrl(s)}" target="_blank" rel="noopener" title="افتح على جوجل ماب">${s.address ? escHtml(s.address) : 'مكان البيت على الخريطة'}</a>${s.mapLoc && s.address ? ' <span title="مكان البيت متحدد بالظبط على الخريطة">📌</span>' : ''}</div>` : ''}
@@ -5567,8 +5585,8 @@ function renderServantList(){
           </div>
           <label style="display:block;margin-bottom:4px;">الاسم</label>
           <input type="text" class="edit-name" value="${escHtml(s.name)}" style="margin-bottom:10px;">
-          <label style="display:block;margin-bottom:4px;">رقم التليفون</label>
-          <input type="text" class="edit-phone" value="${escHtml(s.phone)}" style="margin-bottom:10px;">
+          <label style="display:block;margin-bottom:4px;">📞 أرقام التليفون</label>
+          <div class="edit-phones" style="margin-bottom:10px;">${phonesEditorHtml(s)}</div>
           <label style="display:block;margin-bottom:4px;">المنطقة</label>
           <input type="text" class="edit-area" list="areaOptionsList" value="${escHtml(s.area)}" style="margin-bottom:10px;">
           <label style="display:block;margin-bottom:4px;">العنوان بالتفصيل</label>
@@ -5657,7 +5675,7 @@ function renderServantList(){
           s.groups = [...hiddenExisting, ...checkedVisible];
           const servDays = editPanel.querySelector('.edit-servdays').value;
           if(s.groups.includes(SERVANTS_GID) && servDays !== 'both') s.servDays = servDays; else delete s.servDays;
-          s.phone = editPanel.querySelector('.edit-phone').value.trim();
+          applyPhones(s, readPhonesEditor(editPanel.querySelector('.edit-phones')));
           s.area = editPanel.querySelector('.edit-area').value.trim();
           s.address = editPanel.querySelector('.edit-address').value.trim();
           if(locRes.value) s.mapLoc = locRes.value; else delete s.mapLoc;
@@ -5997,7 +6015,7 @@ document.addEventListener('click', e=>{
 // Which personal-data fields are filled for each person (spouse/children are left out: not everyone has them).
 const DATA_FIELDS = [
   { key:'photo',            label:'الصورة',        has:s=>!!(s.photo || s.photoVer) },
-  { key:'phone',            label:'التليفون' },
+  { key:'phone',            label:'التليفون',      has:s=>personPhones(s).length > 0 },
   { key:'birthDate',        label:'تاريخ الميلاد' },
   { key:'area',             label:'المنطقة' },
   { key:'address',          label:'العنوان' },
@@ -6260,7 +6278,7 @@ function renderFollowUp(people, visible, ui){
     }
     const groupsCount = s.groups.filter(g=>visible.includes(g)).length;
     const wa = showPhones ? followWaLink(s) : '';
-    const tel = showPhones && s.phone ? String(s.phone).replace(/[^\d+]/g,'') : '';
+    const tel = showPhones ? personTel(s) : '';
     return `<div class="follow-row">
       ${avatarHtml(s, 40)}
       <div class="who">
@@ -6269,7 +6287,7 @@ function renderFollowUp(people, visible, ui){
         <div class="follow-dots" title="آخر الاجتماعات (الأحدث على اليمين)">${f.dots.map(d=>`<span class="${d?'':'off'}"></span>`).join('')}</div>
       </div>
       <div class="follow-acts">
-        ${tel ? `<a href="tel:${tel}" title="اتصال">📞</a>` : ''}
+        ${tel ? `<a href="tel:${tel}" data-tels="${s.id}" title="اتصال">📞</a>` : ''}
         ${wa ? `<a href="${wa}" target="_blank" rel="noopener" title="رسالة واتساب">💬</a>` : ''}
         ${mapsUrl(s) ? `<a href="${mapsUrl(s)}" target="_blank" rel="noopener" title="العنوان على جوجل ماب">📍</a>` : ''}
         ${ui.onVisit ? `<button type="button" class="kf-act" data-visit="${s.id}" title="تسجيل افتقاد">🏠</button>` : ''}
@@ -8304,7 +8322,7 @@ document.getElementById('exportExcelBtn').addEventListener('click', async ()=>{
       dayCols['نسبة '+l+' %'] = d.possible ? d.pct : '';
     });
     const row = { 'الاسم': s.name, 'الكود': s.personCode || '' };
-    if(can('phones')) row['التليفون'] = s.phone || '';
+    if(can('phones')){ row['التليفون'] = s.phone || ''; row['تليفونات تانية'] = morePhonesText(s); }
     if(can('otherDetails')) row['تاريخ الميلاد'] = s.birthDate || '';
     if(can('addresses')) row['العنوان'] = s.address || '';
     if(can('otherDetails')) Object.assign(row, {
@@ -8359,6 +8377,7 @@ document.getElementById('exportAllDataBtn').addEventListener('click', async ()=>
       'كود': s.personCode || '',
       'الاسم': s.name,
       'التليفون': s.phone || '',
+      'تليفونات تانية': morePhonesText(s),
       'تاريخ الميلاد': s.birthDate || '',
       'المنطقة': s.area || '',
       'العنوان': s.address || '',
@@ -8420,6 +8439,7 @@ document.getElementById('downloadBackupExcelBtn').addEventListener('click', asyn
     'كود': s.personCode || '',
     'الاسم': s.name,
     'التليفون': s.phone || '',
+    'تليفونات تانية': morePhonesText(s),
     'تاريخ الميلاد': s.birthDate || '',
     'المنطقة': s.area || '',
     'العنوان': s.address || '',
@@ -8570,6 +8590,7 @@ document.getElementById('importAllDataFile').addEventListener('change', (e)=>{
           children: String(row['الأبناء']||'').split('،').map(c=>c.trim().replace(/\s*\([^)]*\)\s*$/,'')).filter(Boolean).map(name=>({name, schoolLevelBase:0, schoolLevelBaseYear:0})),
           groups
         };
+        if('تليفونات تانية' in row){ const mp = parseMorePhones(row['تليفونات تانية']); if(mp.length) fields.morePhones = mp; else if(existingHasMore(id, name)) fields.morePhones = []; }
         if(row['كنيسة أب الاعتراف']) fields.confessionChurch = String(row['كنيسة أب الاعتراف']).trim();
         if('مكان البيت على الخريطة' in row){ const lr = parseMapLoc(row['مكان البيت على الخريطة']); if(lr.value) fields.mapLoc = lr.value; }
         const codeFromFile = String(row['كود']||'').trim();
@@ -8749,7 +8770,7 @@ document.getElementById('generateReportBtn').addEventListener('click', async ()=
     lastCustomReport = null;
     return;
   }
-  const ph = s=> canPh ? (s.phone||'') : '—';
+  const ph = s=> canPh ? personPhones(s).map(p=>p.n).join(' / ') : '—';
   let title = '';
   let sections = []; // [{heading, columns, rows}]
   let chartConfig = null; // {kind, labels, datasets}
@@ -9039,7 +9060,7 @@ function renderMoveSearch(){
   const box = document.getElementById('moveSearchResults');
   const term = (document.getElementById('moveSearch').value||'').trim();
   if(!term){ box.innerHTML = ''; return; }
-  const found = sortByName(activeServants().filter(s=>personVisible(s) && (s.name.includes(term) || (s.phone||'').includes(term)))).slice(0,10);
+  const found = sortByName(activeServants().filter(s=>personVisible(s) && (s.name.includes(term) || personPhonesText(s).includes(term)))).slice(0,10);
   if(found.length === 0){ box.innerHTML = '<div class="empty-note">مفيش اسم مطابق</div>'; return; }
   box.innerHTML = found.map(s=>`
     <div class="dash-list-row" style="cursor:pointer;" data-pick="${s.id}">
@@ -9105,7 +9126,7 @@ function renderMovesPanel(){
   document.getElementById('movedCount').textContent = moved.length;
   renderMoveStats(moved);
   const listEl = document.getElementById('movedList');
-  const shown = term ? moved.filter(s=>s.name.includes(term) || (s.phone||'').includes(term) || (s.statusNote||'').includes(term)) : moved;
+  const shown = term ? moved.filter(s=>s.name.includes(term) || personPhonesText(s).includes(term) || (s.statusNote||'').includes(term)) : moved;
   if(moved.length === 0){ listEl.innerHTML = '<div class="empty-note">مفيش أسماء منقولة لسه</div>'; return; }
   if(shown.length === 0){ listEl.innerHTML = '<div class="empty-note">مفيش نتايج مطابقة للبحث</div>'; return; }
   const canAct = can('editMoves'), canDelete = isSupervisorOrAdmin();
@@ -9121,7 +9142,7 @@ function renderMovesPanel(){
             <div class="servant-name">${escHtml(s.name)}</div>
             <div style="font-size:.78rem;color:var(--muted);margin-top:2px;">${r.icon} ${r.label}${s.statusDate ? ' — ' + escHtml(prettyDate(s.statusDate)) : ''}</div>
             ${s.statusNote ? `<div style="font-size:.78rem;color:var(--muted);">📝 ${escHtml(s.statusNote)}</div>` : ''}
-            ${(s.phone && can('phones')) ? `<div style="font-size:.78rem;color:var(--muted);">📞 ${escHtml(s.phone)}</div>` : ''}
+            ${can('phones') ? phonesLineHtml(s, '') : ''}
             <div class="chips">${(s.groups||[]).map(gid=>`<span class="chip g-${gid}">${groupName(gid)}</span>`).join('')}</div>
             ${(s.statusBy && can('addedBy')) ? `<div class="added-by">نقله: ${escHtml(s.statusBy)}</div>` : ''}
           </div>
@@ -9253,6 +9274,121 @@ function mapsUrl(s){
   const q = parts.join('، ') + (/مصر|egypt/i.test(parts.join(' ')) ? '' : '، مصر');
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 }
+/* ---------- several phone numbers per person (21-Nov-2026 A) ----------
+   s.phone      = the WhatsApp number: every message goes to it (older copies of the app keep reading it)
+   s.phoneLabel = its type (موبايله، بابا…)
+   s.morePhones = [{n, l}] the other numbers, for calls */
+const PHONE_LABELS = ['موبايله','البيت','بابا','ماما','الشغل'];
+function personPhones(s){
+  const out = [];
+  const main = String((s && s.phone) || '').trim();
+  if(main) out.push({ n: main, l: s.phoneLabel || '', wa: true });
+  ((s && Array.isArray(s.morePhones)) ? s.morePhones : []).forEach(p=>{ const n = String((p && p.n) || '').trim(); if(n) out.push({ n, l: String(p.l || ''), wa: false }); });
+  return out;
+}
+const telDigits = n=>String(n||'').replace(/[٠-٩]/g, c=>c.charCodeAt(0)-0x0660).replace(/[۰-۹]/g, c=>c.charCodeAt(0)-0x06F0).replace(/(\d)\.0+\b/g,'$1').replace(/[^\d+]/g,'');
+function personTel(s){ const p = personPhones(s)[0]; return p ? telDigits(p.n) : ''; }
+function personPhonesText(s){ return personPhones(s).map(p=>p.n).join(' '); }
+function morePhonesText(s){ return personPhones(s).filter(p=>!p.wa).map(p=>p.n + (p.l ? ' (' + p.l + ')' : '')).join(' / '); }
+function parseMorePhones(v){
+  return String(v||'').split(/\s*[\/\n،;]\s*/).map(x=>{
+    const m = x.trim().match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+    const n = (m ? m[1] : x).trim(), l = m ? m[2].trim() : '';
+    return n ? (l ? { n, l } : { n }) : null;
+  }).filter(Boolean);
+}
+function existingHasMore(id, name){ const e = (id && DATA.servants.find(x=>x.id===id)) || DATA.servants.find(x=>x.name.trim()===name); return !!(e && e.morePhones && e.morePhones.length); }
+// the line under the name in the people lists: the first number, and "+2 أرقام" opens the call chooser
+function phonesLineHtml(s, style){
+  const ps = personPhones(s); if(!ps.length) return '';
+  const extra = ps.length - 1;
+  return `<div style="font-size:.78rem;color:var(--muted);${style}">📞 <span dir="ltr">${escHtml(ps[0].n)}</span>${ps[0].wa && extra ? ' <span title="رقم الواتساب">💬</span>' : ''}${extra ? ` <button type="button" class="ph-more" data-tel-pick="${s.id}">+${extra} ${extra === 1 ? 'رقم' : 'أرقام'}</button>` : ''}</div>`;
+}
+function telPick(id){
+  const s = DATA.servants.find(x=>x.id===id); if(!s) return;
+  const ps = personPhones(s);
+  const old = document.getElementById('telPickSheet'); if(old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'telPickSheet'; ov.className = 'afq-ov';
+  const first = String(s.name||'').trim().split(/\s+/)[0];
+  ov.innerHTML = `<div class="afq-sheet" role="dialog" aria-modal="true"><div class="grab"></div>
+    <h3>📞 تتصل بـ ${escHtml(first)} على أنهي رقم؟</h3>
+    <div class="q">${escHtml(s.name)}</div>
+    ${ps.map(p=>`<a class="tp-opt" href="tel:${telDigits(p.n)}"><span><b dir="ltr">${escHtml(p.n)}</b><small>${p.wa ? '💬 رقم الواتساب' : ''}${p.wa && p.l ? ' · ' : ''}${escHtml(p.l)}</small></span><span class="go">📞</span></a>`).join('')}
+    <button type="button" class="ghost tp-close" style="width:100%;margin-top:4px;">إلغاء</button></div>`;
+  ov.addEventListener('click', e=>{ if(e.target === ov || e.target.closest('.tp-close') || e.target.closest('.tp-opt')) setTimeout(()=>ov.remove(), 60); });
+  document.body.appendChild(ov);
+}
+// a 📞 with more than one number asks which one; with one number it calls straight away as before
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-tel-pick]');
+  if(b){ e.preventDefault(); e.stopPropagation(); telPick(b.dataset.telPick); return; }
+  const a = e.target.closest('a[data-tels]'); if(!a) return;
+  const s = DATA.servants.find(x=>x.id===a.dataset.tels);
+  if(s && personPhones(s).length > 1){ e.preventDefault(); telPick(s.id); }
+}, true);
+// the numbers box in add / edit person: number + type + 💬 (the WhatsApp one) + 🗑
+function phoneRowHtml(p){
+  const labels = !p.l || PHONE_LABELS.includes(p.l) ? PHONE_LABELS : [...PHONE_LABELS, p.l];
+  return `<div class="ph-row">
+    <input type="text" class="ph-n" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx" value="${escHtml(p.n)}">
+    <select class="ph-l"><option value="">النوع</option>${labels.map(l=>`<option${l === p.l ? ' selected' : ''}>${escHtml(l)}</option>`).join('')}<option value="__other">✏️ نوع تاني…</option></select>
+    <button type="button" class="ph-wa${p.wa ? ' on' : ''}" title="ده رقم الواتساب">💬</button>
+    <button type="button" class="ph-del" title="مسح الرقم">🗑</button>
+  </div>`;
+}
+function phonesEditorHtml(s){
+  const ps = s ? personPhones(s) : [];
+  if(!ps.length) ps.push({ n:'', l:'', wa:true });
+  if(!ps.some(p=>p.wa)) ps[0].wa = true;
+  return `<div class="phones-ed">${ps.map(phoneRowHtml).join('')}
+    <button type="button" class="ghost ph-add">➕ إضافة رقم تاني</button>
+    <div class="ph-hint">دوس 💬 جنب الرقم اللي عليه الواتساب، والرسايل كلها هتتبعت عليه.</div></div>`;
+}
+function readPhonesEditor(box){
+  let phone = '', phoneLabel = '';
+  const more = [];
+  box.querySelectorAll('.ph-row').forEach(r=>{
+    const n = r.querySelector('.ph-n').value.trim();
+    const l = r.querySelector('.ph-l').value, lab = l === '__other' ? '' : l;
+    if(!n) return;
+    if(r.querySelector('.ph-wa.on') && !phone){ phone = n; phoneLabel = lab; }
+    else more.push(lab ? { n, l: lab } : { n });
+  });
+  return { phone, phoneLabel, morePhones: more };
+}
+function applyPhones(s, r){
+  s.phone = r.phone;
+  if(r.phoneLabel) s.phoneLabel = r.phoneLabel; else delete s.phoneLabel;
+  if(r.morePhones.length) s.morePhones = r.morePhones; else delete s.morePhones;
+}
+document.addEventListener('click', e=>{
+  const ed = e.target.closest('.phones-ed'); if(!ed) return;
+  const add = e.target.closest('.ph-add');
+  if(add){
+    add.insertAdjacentHTML('beforebegin', phoneRowHtml({ n:'', l:'', wa: !ed.querySelector('.ph-wa.on') }));
+    const rows = ed.querySelectorAll('.ph-row'); rows[rows.length-1].querySelector('.ph-n').focus();
+    return;
+  }
+  const wa = e.target.closest('.ph-wa');
+  if(wa){ ed.querySelectorAll('.ph-wa').forEach(b=>b.classList.toggle('on', b === wa)); return; }
+  const del = e.target.closest('.ph-del');
+  if(del){
+    const row = del.closest('.ph-row');
+    if(ed.querySelectorAll('.ph-row').length === 1){ row.querySelector('.ph-n').value = ''; row.querySelector('.ph-l').value = ''; return; }
+    const wasWa = row.querySelector('.ph-wa.on');
+    row.remove();
+    if(wasWa){ const f = ed.querySelector('.ph-wa'); if(f) f.classList.add('on'); }
+  }
+});
+document.addEventListener('change', e=>{
+  const sel = e.target.closest('.phones-ed .ph-l'); if(!sel || sel.value !== '__other') return;
+  const v = (prompt('اكتب نوع الرقم (مثلاً: خالته، جدته، أخوه)') || '').trim();
+  if(!v){ sel.value = ''; return; }
+  const o = document.createElement('option'); o.textContent = v;
+  sel.insertBefore(o, sel.lastElementChild); sel.value = v;
+});
+{ const b = document.getElementById('newServantPhone'); if(b) b.innerHTML = phonesEditorHtml(null); }
 function waNumber(phone){
   // Arabic/Persian digits (٠١٢…) -> 0-9, then take the first number if several are written ("010… / 012…")
   const raw = String(phone||'').replace(/[\u0660-\u0669]/g, c=>c.charCodeAt(0)-0x0660).replace(/[\u06F0-\u06F9]/g, c=>c.charCodeAt(0)-0x06F0);
@@ -9481,7 +9617,7 @@ function renderKFBirthdays(body, list){
     const s = u.s, y = u.date.getFullYear();
     const g = s.bdGreet && s.bdGreet.y === y ? s.bdGreet : null;
     const wa = waBirthdayLink(s);
-    const tel = s.phone ? String(s.phone).replace(/[^\d+]/g,'') : '';
+    const tel = personTel(s);
     const when = `${AR_DAYS[u.date.getDay()]} ${u.date.getDate()} ${AR_MONTHS[u.date.getMonth()+1]}` + (u.diffDays===1 ? ' · بكرة' : (u.diffDays>1 ? ` · بعد ${u.diffDays} يوم` : ''));
     return `<div class="follow-row">
       <div class="who" style="display:flex;gap:10px;align-items:center;">${avatarHtml(s, 36)}<div>
@@ -9489,7 +9625,7 @@ function renderKFBirthdays(body, list){
         <div class="why">${when}${g ? ` · <span class="kf-ok">✓ اتبعتت تهنئة${g.by ? ' ('+escHtml(g.by)+')' : ''}</span>` : ''}</div>
       </div></div>
       <div class="follow-acts">
-        ${tel ? `<a href="tel:${tel}" title="اتصال">📞</a>` : ''}
+        ${tel ? `<a href="tel:${tel}" data-tels="${s.id}" title="اتصال">📞</a>` : ''}
         ${wa ? `<a href="${wa}" target="_blank" rel="noopener" title="تهنئة على واتساب" data-greet="${s.id}" data-y="${y}">💬</a>` : ''}
         <button type="button" class="kf-act ${g?'on':''}" data-greet-toggle="${s.id}" data-y="${y}" title="${g?'شيل علامة التهنئة':'علّم إن التهنئة اتبعتت'}">✓</button>
       </div>
@@ -9525,7 +9661,7 @@ function renderKFVisits(body, people){
   body.innerHTML = `<input type="text" id="kfVisitSearch" placeholder="🔍 دوّر على اسم..." value="${escHtml(kfVisitSearch)}" style="margin-bottom:10px;">`
     + (list.length ? list.map(({s,v})=>{
       const last = v[0];
-      const tel = s.phone ? String(s.phone).replace(/[^\d+]/g,'') : '';
+      const tel = personTel(s);
       return `<div class="follow-row">
         ${avatarHtml(s, 40)}
         <div class="who">
@@ -9536,7 +9672,7 @@ function renderKFVisits(body, people){
           ${kfOpenHist === s.id ? `<div class="kf-hist">${v.map(x=>`<div>${kfVisitLine(x)}${x.note ? ' · 📝 '+escHtml(x.note) : ''}</div>`).join('')}</div>` : ''}
         </div>
         <div class="follow-acts">
-          ${tel ? `<a href="tel:${tel}" title="اتصال">📞</a>` : ''}
+          ${tel ? `<a href="tel:${tel}" data-tels="${s.id}" title="اتصال">📞</a>` : ''}
           ${mapsUrl(s) ? `<a href="${mapsUrl(s)}" target="_blank" rel="noopener" title="العنوان على جوجل ماب">📍</a>` : ''}
           <button type="button" class="kf-act" data-open="${s.id}">تسجيل افتقاد</button>
         </div>
@@ -11926,6 +12062,7 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n49', d: '21-Nov-2026', text: '📞 بقيت تقدر تسجّل أكتر من رقم تليفون للشخص: في الإضافة والتعديل دوس "➕ إضافة رقم تاني" واختار نوع كل رقم (موبايله، البيت، بابا، ماما، الشغل، أو نوع تاني تكتبه). دوس 💬 جنب الرقم اللي عليه الواتساب (بيبقى أخضر)، والرسايل كلها (افتقاد، تهنئة عيد ميلاد…) هتتبعت عليه. ولما تدوس 📞 لشخص عنده أكتر من رقم هيسألك تتصل على أنهي رقم. البحث بيلاقي الشخص بأي رقم من أرقامه، وملف الإكسيل فيه عمود جديد "تليفونات تانية".' },
   { id: 'n48', d: '17-Nov-2026', text: '🖨️ تقرير "أب الاعتراف" بقى تقدر تطبعه لكل كاهن لوحده: فوق التقرير اختار الكاهن (أو "الكل")، أو دوس "🖨️ اطبع ده بس" جنب اسمه. الورقة فوقها اسم الكاهن كبير وكنيسته وعدد الناس، والجدول فيه رقم وعمود الاجتماع. ولو اخترت "الكل" كل كاهن بيطلع في ورقة لوحده.' },
   { id: 'n47', d: '17-Nov-2026', text: '⛪ أب الاعتراف بقى بيتختار من قايمة: فيها كهنة كنيسة مارجرجس منشية البكري التمانية مكتوبين بشكل واحد. لو أب الاعتراف حد تاني اختار "➕ أب اعتراف تاني" واكتب اسمه ثلاثي وكنيسته، وهيظهر في القايمة للي بعدك. وفي تقرير "أب الاعتراف" بقى فيه للمدير زرار "🧹 توحيد" بيجمّع الكتابات المختلفة لكل أب اعتراف ولاسم الكنيسة، ويوريك معاينة قبل ما يغيّر أي حاجة.' },
   { id: 'n46', d: '16-Nov-2026', text: '📌 على الكمبيوتر: وانت بتنزل في الصفحة، الآية وشريط الأقسام بس هما اللي بيفضلوا ثابتين فوق. العنوان وكارت الترحيب والساعة بيطلعوا لفوق مع الصفحة، فبقى عندك مساحة أكبر بكتير تشوف فيها الشغل.' },
