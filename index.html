@@ -18,7 +18,7 @@
 <!-- qrcode-generator 1.4.4 (Kazuhiko Arase, MIT license): draws the device activation QR -->
 <script>var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(t,r){var e=n("友");if(2!=e.length||38726!=(e[0]<<8|e[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));</script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Coptic&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Coptic&family=Aref+Ruqaa:wght@400;700&display=swap');
 
 :root{
   --ink:#1B2A4A;
@@ -1418,49 +1418,136 @@ html[data-theme="dark"] #backupReminderBanner{background:#3a1f22 !important;bord
   .user-row .role-tag,.user-row .chip{white-space:nowrap;display:inline-block;}
 }
 
-/* ---- hymns screen (ترانيم) ---- */
-.hy-sub{font-size:.82rem;color:var(--muted);margin:-4px 0 10px;}
-.hy-search{display:flex;gap:8px;align-items:center;border:1.5px solid var(--gold);border-radius:12px;background:var(--input);padding:2px 10px;}
-.hy-search input{flex:1;border:none !important;background:transparent !important;box-shadow:none !important;outline:none;padding:9px 2px !important;font-family:'Cairo',sans-serif;font-size:.95rem;color:var(--ink);min-width:0;}
-.hy-search .x{border:none;background:none;color:var(--faint);font-size:1.05rem;cursor:pointer;padding:4px;}
-.hy-chips{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;margin-top:10px;padding-bottom:4px;scrollbar-width:none;}
-.hy-chips::-webkit-scrollbar{display:none;}
-.hy-chips button{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-family:'Cairo',sans-serif;font-size:.8rem;color:var(--ink-soft);background:var(--card);cursor:pointer;flex:0 0 auto;}
-.hy-chips button.on{background:var(--ink);color:var(--card);border-color:var(--ink);}
-.hy-chips button small{opacity:.7;margin-inline-start:3px;}
-.hy-row{display:flex;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px dashed var(--line-soft);cursor:pointer;}
+/* ---- hymns screen (ترانيم): parchment + gold "manuscript" look with a music-staff background ---- */
+#panel-hymns,#hySheet{--hb:#f4ead3;--hc:#fffaf0;--hk:#3a2a14;--hw:#7A2E2E;--hg:#c9a227;--hl:#e2d0a4;--hm:#9a8358;--hs:#5a4a30;--hq:#9b2c2c;--hqb:#fbeec8;
+  --hy-mus:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23b8901f%27%20stroke-opacity%3D%270.16%27%20stroke-width%3D%271.2%27%3E%3Cpath%20d%3D%27M0%2040q55-14%20110%200t110%200M0%2048q55-14%20110%200t110%200M0%2056q55-14%20110%200t110%200M0%2064q55-14%20110%200t110%200M0%2072q55-14%20110%200t110%200%27/%3E%3Cpath%20d%3D%27M0%20150q55%2014%20110%200t110%200M0%20158q55%2014%20110%200t110%200M0%20166q55%2014%20110%200t110%200M0%20174q55%2014%20110%200t110%200M0%20182q55%2014%20110%200t110%200%27/%3E%3C/g%3E%3Cg%20fill%3D%27%239c2f2f%27%20fill-opacity%3D%270.13%27%3E%3Cellipse%20cx%3D%2736%27%20cy%3D%2760%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%2036%2060%29%27/%3E%3Cpath%20d%3D%27M41%2058V30h1.6v28z%27/%3E%3Cellipse%20cx%3D%2760%27%20cy%3D%2752%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%2060%2052%29%27/%3E%3Cpath%20d%3D%27M65%2050V24h1.6v26z%27/%3E%3Cpath%20d%3D%27M41%2030l25-6v5l-25%206z%27/%3E%3Cellipse%20cx%3D%27150%27%20cy%3D%27112%27%20rx%3D%277%27%20ry%3D%275%27%20transform%3D%27rotate%28-20%20150%20112%29%27/%3E%3Cpath%20d%3D%27M156%20110V80h1.8v30zM157.8%2080q10%206%204%2018q2-10-4-12z%27/%3E%3Cellipse%20cx%3D%27172%27%20cy%3D%27168%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%20172%20168%29%27/%3E%3Cpath%20d%3D%27M177%20166V140h1.6v26z%27/%3E%3Cellipse%20cx%3D%27196%27%20cy%3D%27160%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%20196%20160%29%27/%3E%3Cpath%20d%3D%27M201%20158V132h1.6v26z%27/%3E%3Cpath%20d%3D%27M177%20140l25-8v5l-25%208z%27/%3E%3Cellipse%20cx%3D%2780%27%20cy%3D%27186%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%2080%20186%29%27/%3E%3Cpath%20d%3D%27M85%20184V158h1.6v26zM86.6%20158q9%205%203%2015q2-9-3-10z%27/%3E%3C/g%3E%3Ctext%20x%3D%27112%27%20y%3D%2738%27%20font-size%3D%2722%27%20fill%3D%27%23b8901f%27%20fill-opacity%3D%270.22%27%20font-family%3D%27serif%27%3E%26%23x1D11E%3B%3C/text%3E%3Ctext%20x%3D%2716%27%20y%3D%27128%27%20font-size%3D%2716%27%20fill%3D%27%23b8901f%27%20fill-opacity%3D%270.2%27%3E%26%23x2669%3B%3C/text%3E%3Ctext%20x%3D%27196%27%20y%3D%2796%27%20font-size%3D%2714%27%20fill%3D%27%239c2f2f%27%20fill-opacity%3D%270.13%27%3E%26%23x266B%3B%3C/text%3E%3C/svg%3E");--hy-num:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath d='M21 1l5 6 8-1-1 8 6 5-6 5 1 8-8-1-5 6-5-6-8 1 1-8-6-5 6-5-1-8 8 1z' fill='%23fff3d0' stroke='%23c9a227' stroke-width='1.4'/%3E%3C/svg%3E");}
+#panel-hymns{background:var(--hb) var(--hy-mus);border-radius:20px;padding:12px;color:var(--hk);}
+html[data-theme="dark"] #panel-hymns,html[data-theme="dark"] #hySheet{--hb:#1c1411;--hc:#2a1f19;--hk:#f3e6c8;--hw:#f0c987;--hg:#c9a227;--hl:#4a3a2a;--hm:#b9a27a;--hs:#e3d3b0;--hq:#f3b49a;--hqb:#3a2a1c;
+  --hy-mus:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23c9a227%27%20stroke-opacity%3D%270.12%27%20stroke-width%3D%271.2%27%3E%3Cpath%20d%3D%27M0%2040q55-14%20110%200t110%200M0%2048q55-14%20110%200t110%200M0%2056q55-14%20110%200t110%200M0%2064q55-14%20110%200t110%200M0%2072q55-14%20110%200t110%200%27/%3E%3Cpath%20d%3D%27M0%20150q55%2014%20110%200t110%200M0%20158q55%2014%20110%200t110%200M0%20166q55%2014%20110%200t110%200M0%20174q55%2014%20110%200t110%200M0%20182q55%2014%20110%200t110%200%27/%3E%3C/g%3E%3Cg%20fill%3D%27%23e9cf7a%27%20fill-opacity%3D%270.09%27%3E%3Cellipse%20cx%3D%2736%27%20cy%3D%2760%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%2036%2060%29%27/%3E%3Cpath%20d%3D%27M41%2058V30h1.6v28z%27/%3E%3Cellipse%20cx%3D%2760%27%20cy%3D%2752%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%2060%2052%29%27/%3E%3Cpath%20d%3D%27M65%2050V24h1.6v26z%27/%3E%3Cpath%20d%3D%27M41%2030l25-6v5l-25%206z%27/%3E%3Cellipse%20cx%3D%27150%27%20cy%3D%27112%27%20rx%3D%277%27%20ry%3D%275%27%20transform%3D%27rotate%28-20%20150%20112%29%27/%3E%3Cpath%20d%3D%27M156%20110V80h1.8v30zM157.8%2080q10%206%204%2018q2-10-4-12z%27/%3E%3Cellipse%20cx%3D%27172%27%20cy%3D%27168%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%20172%20168%29%27/%3E%3Cpath%20d%3D%27M177%20166V140h1.6v26z%27/%3E%3Cellipse%20cx%3D%27196%27%20cy%3D%27160%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%20196%20160%29%27/%3E%3Cpath%20d%3D%27M201%20158V132h1.6v26z%27/%3E%3Cpath%20d%3D%27M177%20140l25-8v5l-25%208z%27/%3E%3Cellipse%20cx%3D%2780%27%20cy%3D%27186%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%2080%20186%29%27/%3E%3Cpath%20d%3D%27M85%20184V158h1.6v26zM86.6%20158q9%205%203%2015q2-9-3-10z%27/%3E%3C/g%3E%3Ctext%20x%3D%27112%27%20y%3D%2738%27%20font-size%3D%2722%27%20fill%3D%27%23c9a227%27%20fill-opacity%3D%270.18%27%20font-family%3D%27serif%27%3E%26%23x1D11E%3B%3C/text%3E%3Ctext%20x%3D%2716%27%20y%3D%27128%27%20font-size%3D%2716%27%20fill%3D%27%23c9a227%27%20fill-opacity%3D%270.16%27%3E%26%23x2669%3B%3C/text%3E%3Ctext%20x%3D%27196%27%20y%3D%2796%27%20font-size%3D%2714%27%20fill%3D%27%23e9cf7a%27%20fill-opacity%3D%270.09%27%3E%26%23x266B%3B%3C/text%3E%3C/svg%3E");--hy-num:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath d='M21 1l5 6 8-1-1 8 6 5-6 5 1 8-8-1-5 6-5-6-8 1 1-8-6-5 6-5-1-8 8 1z' fill='%233a2a1c' stroke='%23c9a227' stroke-width='1.4'/%3E%3C/svg%3E");}
+#panel-hymns .card{background:var(--hc);border:1.5px solid var(--hg);box-shadow:0 6px 18px rgba(120,80,20,.14);color:var(--hk);}
+.hy-hero{position:relative;border-radius:20px;padding:16px 18px 16px;text-align:center;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23f3dc8c%27%20stroke-opacity%3D%270.18%27%20stroke-width%3D%271.2%27%3E%3Cpath%20d%3D%27M0%2040q55-14%20110%200t110%200M0%2048q55-14%20110%200t110%200M0%2056q55-14%20110%200t110%200M0%2064q55-14%20110%200t110%200M0%2072q55-14%20110%200t110%200%27/%3E%3Cpath%20d%3D%27M0%20150q55%2014%20110%200t110%200M0%20158q55%2014%20110%200t110%200M0%20166q55%2014%20110%200t110%200M0%20174q55%2014%20110%200t110%200M0%20182q55%2014%20110%200t110%200%27/%3E%3C/g%3E%3Cg%20fill%3D%27%23f3dc8c%27%20fill-opacity%3D%270.14%27%3E%3Cellipse%20cx%3D%2736%27%20cy%3D%2760%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%2036%2060%29%27/%3E%3Cpath%20d%3D%27M41%2058V30h1.6v28z%27/%3E%3Cellipse%20cx%3D%2760%27%20cy%3D%2752%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%2060%2052%29%27/%3E%3Cpath%20d%3D%27M65%2050V24h1.6v26z%27/%3E%3Cpath%20d%3D%27M41%2030l25-6v5l-25%206z%27/%3E%3Cellipse%20cx%3D%27150%27%20cy%3D%27112%27%20rx%3D%277%27%20ry%3D%275%27%20transform%3D%27rotate%28-20%20150%20112%29%27/%3E%3Cpath%20d%3D%27M156%20110V80h1.8v30zM157.8%2080q10%206%204%2018q2-10-4-12z%27/%3E%3Cellipse%20cx%3D%27172%27%20cy%3D%27168%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%20172%20168%29%27/%3E%3Cpath%20d%3D%27M177%20166V140h1.6v26z%27/%3E%3Cellipse%20cx%3D%27196%27%20cy%3D%27160%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%20196%20160%29%27/%3E%3Cpath%20d%3D%27M201%20158V132h1.6v26z%27/%3E%3Cpath%20d%3D%27M177%20140l25-8v5l-25%208z%27/%3E%3Cellipse%20cx%3D%2780%27%20cy%3D%27186%27%20rx%3D%276%27%20ry%3D%274.5%27%20transform%3D%27rotate%28-20%2080%20186%29%27/%3E%3Cpath%20d%3D%27M85%20184V158h1.6v26zM86.6%20158q9%205%203%2015q2-9-3-10z%27/%3E%3C/g%3E%3Ctext%20x%3D%27112%27%20y%3D%2738%27%20font-size%3D%2722%27%20fill%3D%27%23f3dc8c%27%20fill-opacity%3D%270.24%27%20font-family%3D%27serif%27%3E%26%23x1D11E%3B%3C/text%3E%3Ctext%20x%3D%2716%27%20y%3D%27128%27%20font-size%3D%2716%27%20fill%3D%27%23f3dc8c%27%20fill-opacity%3D%270.22%27%3E%26%23x2669%3B%3C/text%3E%3Ctext%20x%3D%27196%27%20y%3D%2796%27%20font-size%3D%2714%27%20fill%3D%27%23f3dc8c%27%20fill-opacity%3D%270.14%27%3E%26%23x266B%3B%3C/text%3E%3C/svg%3E"),linear-gradient(160deg,#7A2E2E,#4e1616);color:#fbefd0;box-shadow:0 10px 30px rgba(90,30,20,.35);overflow:hidden;border:2px solid #c9a227;}
+.hy-hero:before{content:"";position:absolute;inset:6px;border:1px solid rgba(233,207,122,.5);border-radius:15px;pointer-events:none;}
+.hy-hero .cr{font-size:24px;color:#e9cf7a;line-height:1;}
+.hy-hero h2{font-family:'Aref Ruqaa','Amiri',serif;font-size:2.3rem;margin:0 !important;padding:0 !important;border:none !important;color:#f6dc8c !important;text-shadow:0 2px 0 rgba(0,0,0,.3);line-height:1.5;}
+.hy-hero .cop{font-family:'Noto Sans Coptic',serif;color:#e9cf7a;letter-spacing:3px;font-size:.85rem;opacity:.9;}
+.hy-hero .sub{font-size:.8rem;color:#f1dfb5;margin-top:2px;}
+.hy-tabs{display:flex;background:var(--hc);border:1.5px solid var(--hg);border-radius:999px;padding:4px;margin-top:12px;}
+.hy-tabs button{flex:1;border:none;background:none;border-radius:999px;padding:8px 6px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.85rem;color:var(--hw);cursor:pointer;}
+.hy-tabs button.on{background:#7A2E2E;color:#fbefd0;}
+.hy-tabs button small{background:#c9a227;color:#3a1414;border-radius:999px;padding:0 7px;margin-inline-start:4px;font-size:.72rem;}
+.hy-search{display:flex;gap:8px;align-items:center;margin-top:12px;background:var(--hc);border:1.5px solid var(--hg);border-radius:999px;padding:2px 14px;box-shadow:0 6px 16px rgba(120,80,20,.14);}
+.hy-search input{flex:1;border:none !important;background:transparent !important;box-shadow:none !important;outline:none;padding:10px 2px !important;font-family:'Cairo',sans-serif;font-size:.95rem;color:var(--hk);min-width:0;}
+.hy-search input::placeholder{color:var(--hm);}
+.hy-search .x{border:none;background:none;color:var(--hm);font-size:1.05rem;cursor:pointer;padding:4px;}
+.hy-secs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 4px;margin-top:14px;}
+.hy-secs button{border:none;background:none;cursor:pointer;text-align:center;font-family:'Cairo',sans-serif;font-size:.7rem;font-weight:700;color:var(--hs);padding:0;line-height:1.3;}
+.hy-secs i{display:flex;width:50px;height:50px;margin:0 auto 3px;border-radius:50%;align-items:center;justify-content:center;font-size:1.3rem;font-style:normal;background:radial-gradient(circle at 35% 30%,#fff7df,#ecd9a8);border:1.5px solid var(--hg);box-shadow:0 3px 8px rgba(120,80,20,.18);}
+html[data-theme="dark"] .hy-secs i{background:radial-gradient(circle at 35% 30%,#4a3826,#2a1f19);}
+.hy-secs button.on i{background:radial-gradient(circle at 35% 30%,#a6413f,#6b2020);border-color:#e9cf7a;}
+.hy-secs button.on{color:var(--hw);}
+.hy-secs small{display:block;font-weight:400;color:var(--hm);font-size:.65rem;}
+.hy-today{margin-top:14px;border-radius:18px;background:var(--hc);border:1px solid var(--hg);padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(120,80,20,.12);cursor:pointer;}
+.hy-today .k{font-size:.72rem;font-weight:700;color:#9a7414;}
+html[data-theme="dark"] .hy-today .k{color:var(--hg);}
+.hy-today b{display:block;font-family:'Aref Ruqaa','Amiri',serif;font-size:1.45rem;color:var(--hw);line-height:1.5;}
+.hy-today p{margin:0;font-family:'Amiri',serif;font-size:.95rem;color:var(--hs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hy-today .go{flex:0 0 auto;background:#7A2E2E;color:#fbefd0;border:none;border-radius:999px;padding:8px 14px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.8rem;cursor:pointer;}
+.hy-lh{display:flex;align-items:center;gap:10px;margin:16px 2px 4px;font-family:'Aref Ruqaa','Amiri',serif;font-size:1.35rem;color:var(--hw);}
+.hy-lh:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--hg));}
+.hy-lh small{font-family:'Cairo',sans-serif;font-size:.75rem;color:var(--hm);order:3;}
+.hy-list{background:var(--hc);border:1px solid var(--hl);border-radius:16px;padding:2px 10px;}
+.hy-row{display:flex;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--hl);cursor:pointer;}
 .hy-row:last-child{border-bottom:none;}
-.hy-row:hover{background:var(--hi);}
-.hy-n{flex:0 0 34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f3dc8c,#C9A227);color:#3b2c06;font-family:'Cairo',sans-serif;font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center;}
+.hy-n{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;font-family:'Amiri',serif;font-weight:700;font-size:1rem;color:var(--hw);background:var(--hy-num) center/contain no-repeat;}
 .hy-t{flex:1;min-width:0;}
-.hy-t b{display:block;font-family:'Cairo',sans-serif;font-size:.95rem;color:var(--ink);}
-.hy-t small{display:block;font-family:'Noto Naskh Arabic','Amiri',serif;font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hy-t b{display:block;font-family:'Cairo',sans-serif;font-size:.97rem;color:var(--hk);}
+.hy-t small{display:block;font-family:'Amiri',serif;font-size:.88rem;color:var(--hm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .hy-t mark,.hy-body mark{background:#fde9a6;color:inherit;border-radius:3px;padding:0 2px;}
 html[data-theme="dark"] .hy-t mark,html[data-theme="dark"] .hy-body mark{background:#5a4a14;}
-.hy-star{border:none;background:none;color:var(--faint);font-size:1.25rem;cursor:pointer;padding:2px 6px;line-height:1;}
-.hy-star.on{color:var(--gold);}
-.hy-sec{font-family:'Cairo',sans-serif;font-size:.8rem;color:var(--wine);font-weight:700;margin:6px 0 2px;}
-.hy-more{display:block;margin:10px auto 0;}
-.hy-head{display:flex;align-items:center;gap:10px;}
-.hy-head h2{margin:0 !important;flex:1;border:none !important;padding:0 !important;}
-.hy-back{border:none;background:none;font-family:'Cairo',sans-serif;font-size:.85rem;color:var(--muted);cursor:pointer;padding:0 0 8px;}
-.hy-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center;}
-.hy-bar button{padding:7px 9px;font-size:.8rem;white-space:nowrap;}
-.hy-bar button.primary{padding:8px 12px;}
-.hy-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);margin-top:6px;}
-.hy-fs{display:flex;gap:4px;}
-.hy-fs button{padding:4px 9px;min-width:34px;font-size:.8rem;}
-.hy-body{font-family:'Noto Naskh Arabic','Amiri',serif;font-size:calc(1.12rem * var(--hy-scale,1));line-height:2.05;color:var(--ink);}
-.hy-v{display:flex;gap:8px;margin:0 0 14px;}
-.hy-v .vn{font-family:'Cairo',sans-serif;color:var(--gold);font-weight:700;font-size:.8em;padding-top:.35em;min-width:1.1em;}
-.hy-q{border-inline-start:4px solid var(--gold);background:var(--hi);border-radius:10px;padding:4px 12px 6px;margin:0 0 14px;}
-.hy-q .ql{font-family:'Cairo',sans-serif;font-size:.7em;font-weight:700;color:#B0822C;}
-.hy-x{font-family:'Cairo',sans-serif;font-size:.68em;font-weight:700;color:var(--wine);background:var(--gold-soft);border-radius:6px;padding:0 6px;margin-inline-start:4px;white-space:nowrap;vertical-align:middle;}
-html[data-theme="dark"] .hy-x{color:var(--chip-ink);}
-html[data-theme="dark"] .hy-sec{color:var(--gold);}
-.hy-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
-.hy-nav button{font-size:.8rem;}
-.hy-note{font-size:.78rem;color:var(--muted);text-align:center;margin-top:8px;}
+.hy-star{border:none;background:none;color:var(--hm);font-size:1.25rem;cursor:pointer;padding:2px 6px;line-height:1;}
+.hy-star.on{color:var(--hg);}
+.hy-sec{font-family:'Cairo',sans-serif;font-size:.8rem;color:var(--hw);font-weight:700;margin:8px 0 2px;}
+.hy-more{display:block;margin:10px auto 6px;}
+.hy-empty{text-align:center;color:var(--hm);padding:18px 8px;font-size:.9rem;}
+/* one hymn */
+.hy-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.hy-back{border:none;background:none;font-family:'Cairo',sans-serif;font-size:.9rem;font-weight:700;color:var(--hw);cursor:pointer;padding:4px 0;}
+.hy-tools{display:flex;gap:6px;}
+.hy-tools button{width:38px;height:38px;border-radius:50%;border:1px solid var(--hg);background:var(--hc);color:var(--hw);font-family:'Cairo',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+.hy-tools button.on{color:var(--hg);}
+.hy-page{background:var(--hc);border-radius:18px;border:2px solid var(--hg);padding:20px 16px;position:relative;box-shadow:0 10px 30px rgba(120,80,20,.18);}
+.hy-page:before{content:"";position:absolute;inset:6px;border:1px solid rgba(201,162,39,.45);border-radius:13px;pointer-events:none;}
+.hy-orn{text-align:center;color:var(--hg);letter-spacing:6px;font-size:1rem;}
+.hy-page h2{font-family:'Aref Ruqaa','Amiri',serif;text-align:center;font-size:2rem;color:var(--hw) !important;margin:2px 0 0 !important;padding:0 !important;border:none !important;line-height:1.5;}
+.hy-pmeta{text-align:center;font-size:.75rem;color:var(--hm);margin-bottom:8px;}
+.hy-body{font-size:calc(1.25rem * var(--hy-scale,1));}
+.hy-v{font-family:'Amiri',serif;line-height:2;text-align:center;margin:10px 0;color:var(--hk);}
+.hy-v .vn{display:block;font-family:'Cairo',sans-serif;font-size:.55em;color:var(--hg);font-weight:700;letter-spacing:2px;line-height:1.6;}
+.hy-q{font-family:'Amiri',serif;font-weight:700;line-height:2;text-align:center;color:var(--hq);background:linear-gradient(90deg,transparent,var(--hqb),transparent);padding:6px 0;margin:12px -8px;border-top:1px solid #e3c77a;border-bottom:1px solid #e3c77a;}
+html[data-theme="dark"] .hy-q{border-color:#6b5320;}
+.hy-q .ql{display:block;font-family:'Cairo',sans-serif;font-size:.55em;color:#9a7414;letter-spacing:2px;line-height:1.6;}
+html[data-theme="dark"] .hy-q .ql{color:var(--hg);}
+.hy-x{font-family:'Cairo',sans-serif;font-size:.6em;font-weight:700;color:#fbefd0;background:#7A2E2E;border-radius:6px;padding:1px 7px;margin-inline-start:5px;white-space:nowrap;vertical-align:middle;}
+.hy-fab{position:sticky;bottom:12px;z-index:5;margin-top:14px;display:flex;gap:6px;background:#3a1414;border-radius:999px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.35);}
+.hy-fab button{flex:1;text-align:center;color:#f6dc8c;font-family:'Cairo',sans-serif;font-weight:700;font-size:.78rem;padding:9px 2px;border-radius:999px;border:none;background:none;cursor:pointer;white-space:nowrap;}
+.hy-fab button.p{background:linear-gradient(135deg,#f3dc8c,#c9a227);color:#3a1414;}
+.hy-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.hy-nav button{font-size:.78rem;background:var(--hc) !important;border:1px solid var(--hl) !important;color:var(--hw) !important;}
+.hy-note{font-size:.75rem;color:var(--hm);text-align:center;margin-top:8px;}
+/* meeting hymn lists (ترانيم الاجتماع) */
+.hy-mt{margin-top:14px;background:var(--hc);border:1.5px solid var(--hg);border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(120,80,20,.14);}
+.hy-mt.past{border-style:dashed;box-shadow:none;}
+.hy-mt .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.hy-mt .hd b{font-family:'Aref Ruqaa','Amiri',serif;font-size:1.5rem;color:var(--hw);line-height:1.4;display:block;}
+.hy-mt .hd small{font-size:.75rem;color:var(--hm);display:block;}
+.hy-badge{background:#f3e3b5;color:#7a5a10;border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:700;white-space:nowrap;}
+html[data-theme="dark"] .hy-badge{background:#4a3a1c;color:#f3dc8c;}
+.hy-it{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--hl);}
+.hy-it .o{width:26px;height:26px;border-radius:50%;background:#7A2E2E;color:#fbefd0;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex:0 0 26px;}
+.hy-it .tt{flex:1;min-width:0;cursor:pointer;}
+.hy-it .tt b{display:block;font-size:.95rem;color:var(--hk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hy-it .tt small{display:block;font-family:'Amiri',serif;font-size:.8rem;color:var(--hm);}
+.hy-mv{display:flex;gap:4px;}
+.hy-mv button{width:30px;height:30px;border:1px solid var(--hl);border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--hc);color:#b59a5c;font-size:.85rem;cursor:pointer;padding:0;}
+.hy-mv button:disabled{opacity:.3;}
+.hy-mv button.del{color:#b33;}
+.hy-add{display:block;width:100%;margin-top:10px;border:1.5px dashed var(--hg);border-radius:12px;text-align:center;padding:9px;color:#9a7414;font-family:'Cairo',sans-serif;font-weight:700;font-size:.85rem;background:none;cursor:pointer;}
+html[data-theme="dark"] .hy-add{color:var(--hg);}
+.hy-play{display:block;width:100%;margin-top:12px;text-align:center;padding:12px;border-radius:14px;font-family:'Cairo',sans-serif;font-weight:800;font-size:1rem;background:linear-gradient(135deg,#f3dc8c,#c9a227);color:#3a1414;border:none;box-shadow:0 6px 14px rgba(160,120,20,.3);cursor:pointer;}
+.hy-play.soft{background:var(--hc);border:1.5px solid var(--hg);box-shadow:none;color:var(--hw);}
+.hy-mnote{font-size:.75rem;color:var(--hm);text-align:center;margin-top:8px;}
+.hy-mempty{text-align:center;color:var(--hm);font-size:.85rem;padding:10px 4px 2px;}
+.hy-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;}
+.hy-links button{background:var(--hc) !important;border:1px solid var(--hg) !important;color:var(--hw) !important;font-size:.8rem;}
+/* bottom sheet: add a hymn to a meeting / pick a hymn */
+#hySheet{position:fixed;inset:0;z-index:9990;display:flex;flex-direction:column;justify-content:flex-end;}
+#hySheet .shade{position:absolute;inset:0;background:rgba(30,15,5,.55);}
+#hySheet .sh{position:relative;background:#fffaf0;color:#3a2a14;border-radius:24px 24px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));border-top:3px solid #c9a227;max-height:86vh;overflow:auto;font-family:'Cairo',sans-serif;width:100%;max-width:620px;margin:0 auto;}
+html[data-theme="dark"] #hySheet .sh{background:#2a1f19;color:#f3e6c8;}
+#hySheet .g{width:44px;height:5px;border-radius:3px;background:#d9c18a;margin:0 auto 10px;}
+#hySheet h3{margin:0;font-family:'Aref Ruqaa','Amiri',serif;font-size:1.5rem;color:#7A2E2E;text-align:center;line-height:1.5;}
+html[data-theme="dark"] #hySheet h3{color:#f0c987;}
+#hySheet p.s{margin:0 0 12px;text-align:center;font-size:.8rem;color:#9a8358;}
+#hySheet .op{display:flex;align-items:center;gap:12px;border:1.5px solid #e2d0a4;border-radius:14px;padding:11px 12px;margin-bottom:8px;background:#fff;cursor:pointer;width:100%;text-align:start;font-family:inherit;color:inherit;}
+html[data-theme="dark"] #hySheet .op{background:#1c1411;border-color:#4a3a2a;}
+#hySheet .op.on{border-color:#7A2E2E;background:#fbeee0;}
+html[data-theme="dark"] #hySheet .op.on{border-color:#c9a227;background:#3a2a1c;}
+#hySheet .op i{font-style:normal;font-size:1.3rem;}
+#hySheet .op b{display:block;font-size:.95rem;}
+#hySheet .op small{color:#9a8358;font-size:.75rem;}
+#hySheet .op .ck{margin-inline-start:auto;width:24px;height:24px;border-radius:50%;border:2px solid #c9a227;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.85rem;flex:0 0 24px;}
+#hySheet .op.on .ck{background:#7A2E2E;border-color:#7A2E2E;}
+#hySheet .ok{display:block;width:100%;margin-top:6px;text-align:center;padding:12px;border-radius:14px;background:#7A2E2E;color:#fbefd0;font-weight:800;border:none;font-family:inherit;font-size:1rem;cursor:pointer;}
+#hySheet .ok:disabled{opacity:.5;}
+#hySheet .msg{text-align:center;font-size:.85rem;margin-top:8px;min-height:1.2em;color:#7A2E2E;}
+html[data-theme="dark"] #hySheet .msg{color:#f0c987;}
+#hySheet input[type=date]{width:100%;margin:2px 0 8px;}
+#hySheet .pick{max-height:46vh;overflow:auto;border:1px solid #e2d0a4;border-radius:14px;padding:0 10px;margin-top:8px;background:#fff;}
+html[data-theme="dark"] #hySheet .pick{background:#1c1411;border-color:#4a3a2a;}
+#hySheet .pick .hy-row{padding:8px 2px;}
+#hySheet .pick .hy-row.in{opacity:.45;}
+#hySheet .pick .add1{flex:0 0 auto;border:none;background:#7A2E2E;color:#fbefd0;border-radius:999px;padding:5px 12px;font-family:inherit;font-weight:700;font-size:.78rem;cursor:pointer;}
+@media (max-width:760px){.hy-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px));} #panel-hymns{margin:0 -4px;padding:10px;}}
 /* prayer / projector mode */
 #hyShow{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 30%,#22325a 0%,#0d1529 72%);color:#fdf8ec;display:flex;flex-direction:column;font-family:'Cairo',sans-serif;user-select:none;-webkit-user-select:none;touch-action:pan-y;}
 #hyShow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 18px 6px;}
@@ -1481,6 +1568,19 @@ html[data-theme="dark"] .hy-sec{color:var(--gold);}
 #hyShow.light{background:#fffdf6;color:#1B2A4A;}
 #hyShow.light .lbl{color:#9a7414;}
 #hyShow.light .top b{color:#7A2E2E;}
+
+/* prayer mode: the queue of a meeting list */
+#hyShow .hq{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:62vw;flex-wrap:nowrap;}
+#hyShow .hq::-webkit-scrollbar{display:none;}
+#hyShow .hq button{flex:0 0 auto;padding:5px 12px;border-radius:999px;border:1px solid rgba(233,207,122,.35);font-size:13px;color:#c9cde0;background:none;font-family:'Cairo',sans-serif;cursor:pointer;white-space:nowrap;}
+#hyShow .hq button.on{background:#e9cf7a;color:#0d1529;font-weight:800;border-color:#e9cf7a;}
+#hyShow .hq button.done{opacity:.45;text-decoration:line-through;}
+#hyShow.light .hq button{color:#33436a;border-color:rgba(122,46,46,.3);}
+#hyShow.light .hq button.on{background:#7A2E2E;color:#fbefd0;}
+#hyShow .nx{background:rgba(233,207,122,.12);border:1px solid rgba(233,207,122,.4);color:#f3dc8c;border-radius:999px;padding:8px 16px;font-size:15px;font-family:'Cairo',sans-serif;cursor:pointer;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#hyShow.light .nx{color:#7A2E2E;border-color:rgba(122,46,46,.35);background:rgba(122,46,46,.06);}
+#hyShow .top .tl{display:flex;gap:8px;align-items:center;min-width:0;}
+@media (max-width:640px){#hyShow .hq{max-width:100%;} #hyShow .top{flex-wrap:wrap;}}
 
 /* ---- spiritual screen (readings / notebook / daily message) ---- */
 .sp-seg{display:flex;gap:6px;flex-wrap:wrap;}
@@ -2104,13 +2204,15 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
   <div id="spBody"></div>
 </section>
 
-<!-- HYMNS TAB: the hymn book «فلنسبح الرب» (hymns.json): search, sections, favourites, share, prayer mode -->
+<!-- HYMNS TAB: the hymn book «فلنسبح الرب» (hymns.json): search, sections, favourites, share, prayer mode, and ترانيم الاجتماع (a shared hymn list per meeting) -->
 <section class="panel" id="panel-hymns">
-  <div class="card" id="hyTop">
-    <h2 style="margin-top:0;">🎵 الترانيم</h2>
-    <div class="hy-sub" id="hySub"></div>
-    <div class="hy-search"><span aria-hidden="true">🔎</span><input id="hyQ" type="text" inputmode="search" enterkeyhint="search" placeholder="دوّر بالاسم أو بكلمة أو بالرقم…" autocomplete="off" aria-label="دوّر على ترنيمة"><button class="x" id="hyClear" type="button" style="display:none;" aria-label="امسح">✕</button></div>
-    <div class="hy-chips" id="hyChips"></div>
+  <div id="hyTop">
+    <div class="hy-hero"><div class="cr">☩</div><h2>الترانيم</h2><div class="cop">ⲁⲣⲓϩⲱⲥ ⲉⲡϭⲟⲓⲥ</div><div class="sub" id="hySub">«فلنسبح الرب»</div></div>
+    <div class="hy-tabs" id="hyTabs"></div>
+    <div id="hyBookTop">
+      <div class="hy-search"><span aria-hidden="true">🔎</span><input id="hyQ" type="text" inputmode="search" enterkeyhint="search" placeholder="دوّر بالاسم أو بكلمة أو بالرقم…" autocomplete="off" aria-label="دوّر على ترنيمة"><button class="x" id="hyClear" type="button" style="display:none;" aria-label="امسح">✕</button></div>
+      <div class="hy-secs" id="hyChips"></div>
+    </div>
   </div>
   <div id="hyBody"></div>
 </section>
@@ -2469,6 +2571,7 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
         <option value="viewOnly">يشوف بس</option>
         <option value="program">برنامج الخدمة بس</option>
         <option value="tenmin">فقرة العشر دقايق بس</option>
+        <option value="hymns">خادم الترانيم</option>
         <option value="supervisor">مشرف</option>
         <option value="admin">مدير</option>
       </select>
@@ -3977,7 +4080,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '29-Nov-2026 B';
+const APP_VERSION = '29-Nov-2026 C';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -7139,12 +7242,16 @@ PERM_SCREENS.forEach(sc=>{
   (sc.edit||[]).forEach((k,i)=>{ PERM_LABELS[k] = (sc.editLabels ? sc.editLabels[i] : 'يعدّل') + ' في ' + sc.label; });
 });
 PERM_DATA.forEach(([k,l])=>{ PERM_LABELS[k] = l; });
+// jobs that are not a screen (hymns screen is open to everyone; this lets someone prepare the meeting hymn lists)
+const PERM_EXTRA = [['editHymns','🎵','يجهّز ترانيم الاجتماع']];
+PERM_EXTRA.forEach(([k,,l])=>{ PERM_LABELS[k] = l; });
 const ALL_PERM_KEYS = Object.keys(PERM_LABELS);
 const PERM_PRESETS = {
   all:     ()=>Object.fromEntries(ALL_PERM_KEYS.map(k=>[k,true])),
-  viewOnly:()=>Object.fromEntries(ALL_PERM_KEYS.map(k=>[k, !PERM_SCREENS.some(sc=>(sc.edit||[]).includes(k))])),
+  viewOnly:()=>Object.fromEntries(ALL_PERM_KEYS.map(k=>[k, k!=='editHymns' && !PERM_SCREENS.some(sc=>(sc.edit||[]).includes(k))])),
   program: ()=>Object.fromEntries(ALL_PERM_KEYS.map(k=>[k, k==='tabDashboard' || k==='tabProgram' || k==='editProgram'])),
   tenmin:  ()=>Object.fromEntries(ALL_PERM_KEYS.map(k=>[k, k==='tabDashboard' || k==='tabTenMin' || k==='editTenMin'])),
+  hymns:   ()=>Object.fromEntries(ALL_PERM_KEYS.map(k=>[k, k==='tabDashboard' || k==='editHymns'])),
   attendance: ()=>{ const on = ['tabDashboard','tabServants','tabAttendance','editAttendance','tabAfeqad','editAfeqad','phones']; return Object.fromEntries(ALL_PERM_KEYS.map(k=>[k, on.includes(k)])); },
   afeqad:  ()=>{ const on = ['tabAfeqad','editAfeqad','phones','addresses']; return Object.fromEntries(ALL_PERM_KEYS.map(k=>[k, on.includes(k)])); }
 };
@@ -7158,6 +7265,7 @@ const USER_PROFILES = [
   { id:'viewOnly',   label:'يشوف بس',           hint:'يشوف كل حاجة من غير ما يعدّل' },
   { id:'program',    label:'برنامج الخدمة بس',  hint:'لوحة المعلومات + شاشة برنامج الخدمة (يشوف ويعدّل)' },
   { id:'tenmin',     label:'فقرة العشر دقايق بس', hint:'لوحة المعلومات + شاشة فقرة العشر دقايق (يشوف ويعدّل)' },
+  { id:'hymns',      label:'خادم الترانيم',      hint:'لوحة المعلومات + شاشة الترانيم ويجهّز ترانيم الاجتماع، ومش بيشوف أي شاشة أو بيانات تانية' },
   { id:'all',        label:'كل الشاشات',        hint:'يشوف ويعدّل كل الشاشات من غير حذف' },
   { id:'custom',     label:'مخصص',              hint:'' }
 ];
@@ -7165,9 +7273,10 @@ function profileOf(u){
   if(!u) return 'user';
   if(u.role === 'admin' || u.role === 'supervisor') return u.role;
   if(!u.perms) return 'user';
-  const hit = ['attendance','afeqad','viewOnly','program','tenmin','all'].find(id=>{
+  const hit = ['hymns','attendance','afeqad','viewOnly','program','tenmin','all'].find(id=>{
     const pr = PERM_PRESETS[id]();
-    return ALL_PERM_KEYS.every(k=>effectivePerm(u,k) === !!pr[k]);
+    // the extra hymns job does not change which ready-made type someone is (except خادم الترانيم itself)
+    return ALL_PERM_KEYS.every(k=>(k === 'editHymns' && id !== 'hymns') || effectivePerm(u,k) === !!pr[k]);
   });
   return hit || 'custom';
 }
@@ -7187,11 +7296,13 @@ function permSummaryHtml(get){
     edit.push(sc.label + (eds.length < sc.edit.length ? ' (' + eds.map(k=>sc.editLabels[sc.edit.indexOf(k)]).join('، ') + ' بس)' : ''));
   });
   const data = PERM_DATA.filter(([k])=>get(k)).map(([k])=>PERM_DATA_SHORT[k] || k);
-  if(!edit.length && !view.length) return '🚫 <b>مالوش أي شاشة</b>';
+  const extra = PERM_EXTRA.filter(([k])=>get(k)).map(([k,ic,l])=>ic + ' <b>' + l + '</b>');
+  if(!edit.length && !view.length) return '🚫 <b>مالوش أي شاشة</b>' + (extra.length ? '<br>' + extra.join('<br>') : '');
   const lines = [];
   if(edit.length) lines.push('✏️ <b>يعدّل:</b> ' + edit.join('، '));
   if(view.length) lines.push('👁️ <b>يشوف بس:</b> ' + view.join('، '));
   lines.push(data.length ? '📇 <b>بيانات:</b> ' + data.join('، ') : '🔒 <b>من غير بيانات شخصية</b>');
+  lines.push(...extra);
   return lines.join('<br>');
 }
 function userSummaryHtml(u){
@@ -7207,7 +7318,7 @@ function isProgramOnly(user){
    (data-perm) stay the source of truth, so readPermMatrix / setPermMatrix work on them */
 const PM_ICONS = { tabDashboard:'📊', tabServants:'👥', tabAttendance:'✅', tabAfeqad:'🏠', tabReports:'📑', tabMoves:'🔀', tabProgram:'📅', tabTenMin:'⏱️' };
 const PM_DATA_ICONS = { phones:'📞', addresses:'📍', otherDetails:'🎂', addedBy:'👤' };
-const PM_PRESETS = [['afeqad','🏠 افتقاد بس'],['attendance','✅ حضور وافتقاد'],['program','📅 برنامج الخدمة بس'],['tenmin','⏱️ العشر دقايق بس'],['viewOnly','👁️ يشوف بس'],['all','✨ كل الشاشات']];
+const PM_PRESETS = [['afeqad','🏠 افتقاد بس'],['attendance','✅ حضور وافتقاد'],['program','📅 برنامج الخدمة بس'],['tenmin','⏱️ العشر دقايق بس'],['hymns','🎵 خادم الترانيم'],['viewOnly','👁️ يشوف بس'],['all','✨ كل الشاشات']];
 function permMatrixHtml(values){
   const v = k=>!!values[k];
   return `
@@ -7228,7 +7339,9 @@ function permMatrixHtml(values){
     }).join('')}
     </div>
     <div class="pm-data-title">البيانات الشخصية اللي يشوفها</div>
-    <div class="pm-data">${PERM_DATA.map(([k])=>`<label class="pm-chip"><input type="checkbox" data-perm="${k}" ${v(k)?'checked':''}> ${PM_DATA_ICONS[k] || ''} ${PERM_DATA_SHORT[k] || k}</label>`).join('')}</div>`;
+    <div class="pm-data">${PERM_DATA.map(([k])=>`<label class="pm-chip"><input type="checkbox" data-perm="${k}" ${v(k)?'checked':''}> ${PM_DATA_ICONS[k] || ''} ${PERM_DATA_SHORT[k] || k}</label>`).join('')}</div>
+    <div class="pm-data-title">مهام إضافية</div>
+    <div class="pm-data">${PERM_EXTRA.map(([k,ic,l])=>`<label class="pm-chip"><input type="checkbox" data-perm="${k}" ${v(k)?'checked':''}> ${ic} ${l}</label>`).join('')}</div>`;
 }
 function pmSync(container){
   container.querySelectorAll('.pm-row').forEach(row=>{
@@ -8741,7 +8854,7 @@ async function openJoinReview(id){
     return;
   }
   const matches = joinMatches(req);
-  const roleOpts = [['user','خادم (الصلاحيات العامة)'],['attendance','حضور وافتقاد'],['afeqad','افتقاد بس'],['viewOnly','يشوف بس'],['program','برنامج الخدمة بس'],['tenmin','فقرة العشر دقايق بس'],['supervisor','مشرف'],['admin','مدير']];
+  const roleOpts = [['user','خادم (الصلاحيات العامة)'],['attendance','حضور وافتقاد'],['afeqad','افتقاد بس'],['viewOnly','يشوف بس'],['program','برنامج الخدمة بس'],['tenmin','فقرة العشر دقايق بس'],['hymns','خادم الترانيم'],['supervisor','مشرف'],['admin','مدير']];
   wrap.innerHTML = `<div class="jr-card" role="dialog" aria-label="طلب تسجيل">
     <h2>👤 طلب تسجيل جديد</h2>
     <div class="jr-top"><img class="zoomable" src="${escHtml(req.photo)}" alt="${escHtml(req.name)}">
@@ -8766,7 +8879,7 @@ async function openJoinReview(id){
   const syncRole = ()=>{
     const v = $('#jrRole').value, p = USER_PROFILES.find(x=>x.id === v);
     $('#jrRoleHint').textContent = p ? p.hint : '';
-    $('#jrGroupsWrap').style.display = (v === 'supervisor' || v === 'admin' || v === 'program' || v === 'tenmin') ? 'none' : '';
+    $('#jrGroupsWrap').style.display = (v === 'supervisor' || v === 'admin' || v === 'program' || v === 'tenmin' || v === 'hymns') ? 'none' : '';
   };
   $('#jrRole').addEventListener('change', syncRole); syncRole();
   const note = $('.jr-note');
@@ -8775,7 +8888,7 @@ async function openJoinReview(id){
     const picked = $('#jrRole').value;
     const role = (picked === 'admin' || picked === 'supervisor') ? picked : 'user';
     let allowedGroups = Array.from(wrap.querySelectorAll('#jrGroups input:checked')).map(c=>c.value);
-    if(picked === 'program' || picked === 'tenmin' || role !== 'user') allowedGroups = GROUPS.map(g=>g.id);
+    if(picked === 'program' || picked === 'tenmin' || picked === 'hymns' || role !== 'user') allowedGroups = GROUPS.map(g=>g.id);
     if(role === 'user' && !allowedGroups.length){ note.style.color = 'var(--wine)'; note.textContent = 'اختار اجتماع واحد على الأقل يشوفه.'; return; }
     if((picked === 'admin' || picked === 'supervisor') && !confirm(`متأكد إنك عاوز تخلّي ${req.name} ${picked === 'admin' ? 'مدير' : 'مشرف'}؟`)) return;
     busy(true); note.style.color = ''; note.textContent = 'لحظة…';
@@ -8870,7 +8983,7 @@ document.getElementById('addUserBtn').addEventListener('click', async ()=>{
   const picked = document.getElementById('newUserRole').value;
   const role = (picked === 'admin' || picked === 'supervisor') ? picked : 'user';
   let allowedGroups = Array.from(document.querySelectorAll('#newUserGroups input:checked')).map(c=>c.value);
-  if(picked === 'program' || picked === 'tenmin' || role !== 'user') allowedGroups = GROUPS.map(g=>g.id);
+  if(picked === 'program' || picked === 'tenmin' || picked === 'hymns' || role !== 'user') allowedGroups = GROUPS.map(g=>g.id);
   if(role === 'user' && allowedGroups.length === 0){ alert('اختار اجتماع واحد على الأقل يشوفه المستخدم ده.'); return; }
   const newUser = { name, role, allowedGroups, addedBy: currentUser ? currentUser.name : '—', addedAt: todayStr() };
   await setUserPassword(newUser, password);
@@ -9253,7 +9366,7 @@ function refreshNewUserRoleHint(){
   const picked = document.getElementById('newUserRole').value;
   const p = USER_PROFILES.find(x=>x.id===picked);
   document.getElementById('newUserRoleHint').textContent = p ? p.hint : '';
-  document.getElementById('newUserGroupsWrap').style.display = (picked === 'admin' || picked === 'supervisor' || picked === 'program' || picked === 'tenmin') ? 'none' : '';
+  document.getElementById('newUserGroupsWrap').style.display = (picked === 'admin' || picked === 'supervisor' || picked === 'program' || picked === 'tenmin' || picked === 'hymns') ? 'none' : '';
 }
 document.getElementById('newUserRole').addEventListener('change', refreshNewUserRoleHint);
 refreshNewUserRoleHint();
@@ -12684,6 +12797,7 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n52', d: '29-Nov-2026', text: '🎶 شاشة الترانيم اتجددت بشكل جديد (عنابي ودهبي وأرضية فيها نوتة موسيقية)، والأقسام كلها بقت ظاهرة دواير، وفيه "ترنيمة النهارده". وفيه تبويب جديد "ترانيم الاجتماع": لكل اجتماع (الجمعة والأحد أو أي يوم تاني) قايمة ترانيم مترتبة، ودوس "📺 صلّي بيهم كلهم ورا بعض" تتعرض واحدة ورا التانية والقايمة باينة فوق. المدير والمشرف و"خادم الترانيم" بس اللي يجهّزوا القوايم (من الترنيمة دوس "➕ للاجتماع")، والباقي يشوفوها ويعرضوها. وفيه نوع مستخدم جديد "خادم الترانيم" بيشوف لوحة المعلومات والترانيم بس.' },
   { id: 'n51', d: '29-Nov-2026', admin: true, text: '🔗 تسجيل الخدام بقى بلينك: من الإعدادات ← المستخدمين دوس "🔗 لينك تسجيل"، اكتب اسم الخادم واختار اللينك يفضل شغال يوم ولا ٣ أيام ولا أسبوع، وابعته واتساب. الخادم يفتحه من موبايله (وده بيفعّل الموبايل كمان)، ويملا كل بياناته: صورته واسمه الثلاثي ورقمه وتاريخ ميلاده والاجتماع اللي بيخدم فيه، ويختار كلمة السر بنفسه (إنت مش بتشوفها). الطلب يجيلك في 🔔 وفي شاشة المستخدمين: تختار صلاحياته والاجتماعات اللي يشوفها وتربطه بالخادم بتاعه في القايمة (أو يتضاف جديد)، وتدوس ✅ موافقة فيدخل على طول من موبايله، أو ✕ رفض وتكتب السبب. زرار "＋ مستخدم جديد" القديم لسه موجود.' },
   { id: 'n50', d: '29-Nov-2026', text: '🎵 شاشة جديدة "الترانيم" فيها كتاب «فلنسبح الرب» كله (255 ترنيمة). دوّر على الترنيمة باسمها أو بأي كلمة من جواها أو برقمها، ومش لازم تكتب الهمزة صح. فيه أقسام (رأس السنة، الميلاد، الصوم، الآلام، القيامة، العدرا، القديسين…) و⭐ مفضلة. جوه الترنيمة: "📺 اعرضها للصلاة" بيعرضها بخط كبير على الشاشة كلها مقطع ورا مقطع والقرار بيرجع بعد كل مقطع (تنفع للبروجكتور أو التلفزيون)، و"📤 شير" بيطلع صورة بالإطار الدهبي تبعتها على واتساب، و"📋 نسخ" ينسخ الكلام.' },
   { id: 'n49', d: '21-Nov-2026', text: '📞 بقيت تقدر تسجّل أكتر من رقم تليفون للشخص: في الإضافة والتعديل دوس "➕ إضافة رقم تاني" واختار نوع كل رقم (موبايله، البيت، بابا، ماما، الشغل، أو نوع تاني تكتبه). دوس 💬 جنب الرقم اللي عليه الواتساب (بيبقى أخضر)، والرسايل كلها (افتقاد، تهنئة عيد ميلاد…) هتتبعت عليه. ولما تدوس 📞 لشخص عنده أكتر من رقم هيسألك تتصل على أنهي رقم. البحث بيلاقي الشخص بأي رقم من أرقامه، وملف الإكسيل فيه عمود جديد "تليفونات تانية".' },
@@ -14277,7 +14391,7 @@ async function spRenderStory(body, d){
    b = blocks: k 'v' verse / 'q' chorus, n = verse number, l = lines; "×2" marks a repeat).
    It's fetched only when the screen opens, so the app stays light and nothing is read from Firebase.
    Favourites, recent hymns and font size are kept on the device. */
-let HY = null, hyLoading = null, hyQ = '', hyCat = 'all', hyOpen = 0, hyShowAll = false;
+let HY = null, hyLoading = null, hyQ = '', hyCat = 'all', hyOpen = 0, hyShowAll = false, hyView = 'book', hyFrom = 'book';
 function hyNorm(s){
   return String(s||'').replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
     .replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-ي0-9٠-٩\s]/g,' ').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ').trim();
@@ -14300,6 +14414,8 @@ function hyToggleFav(n){ const f = hyFavs(); const i = f.indexOf(n); if(i >= 0) 
 function hyAddRecent(n){ const r = hyLs('khodam_hy_recent', []).filter(x=>x !== n); r.unshift(n); hySet('khodam_hy_recent', r.slice(0, 5)); }
 const hyScale = ()=>{ const v = +hyLs('khodam_hy_scale', 1); return v > 0 ? v : 1; };
 function hyGet(n){ return HY && HY.h.find(h=>h.n === n); }
+const hyAr = n=>String(n).replace(/\d/g, d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function hyCountWord(n){ return n === 0 ? 'فاضية' : n === 1 ? 'ترنيمة واحدة' : n === 2 ? 'ترنيمتين' : n <= 10 ? n + ' ترانيم' : n + ' ترنيمة'; }
 // "(…) ×2" -> a small "مرتين" badge
 function hyRepWord(k){ return k == 2 ? 'مرتين' : (k == 3 ? '٣ مرات' : k + ' مرات'); }
 function hyLineHtml(l, marks){
@@ -14329,91 +14445,110 @@ function hySnippet(h, marks){
   if(marks){ const l = lines.find(x=>{ const n = hyNorm(x); return marks.every(m=>n.includes(m)); }) || lines.find(x=>marks.some(m=>hyNorm(x).includes(m))); if(l) return hyLineHtml(l, marks); }
   return hyLineHtml(lines[0] || '');
 }
-function hyRow(h, marks){
-  return `<div class="hy-row" data-hy="${h.n}"><div class="hy-n">${h.n}</div><div class="hy-t"><b>${marks ? hyMark(escHtml(h.t), marks) : escHtml(h.t)}</b><small>${hySnippet(h, marks)}</small></div>${hyIsFav(h.n) ? '<span class="hy-star on" aria-label="في المفضلة">★</span>' : ''}</div>`;
+function hyRow(h, marks, extra){
+  return `<div class="hy-row" data-hy="${h.n}"><div class="hy-n">${h.n}</div><div class="hy-t"><b>${marks ? hyMark(escHtml(h.t), marks) : escHtml(h.t)}</b><small>${hySnippet(h, marks)}</small></div>${extra || (hyIsFav(h.n) ? '<span class="hy-star on" aria-label="في المفضلة">★</span>' : '')}</div>`;
 }
+// who may prepare the meeting lists: المدير، المشرف، ومن معاه "يجهّز ترانيم الاجتماع"
+const hyCanEdit = ()=>!!currentUser && typeof can === 'function' && can('editHymns');
 async function renderHymns(){
   const body = document.getElementById('hyBody');
   const panel = document.getElementById('panel-hymns');
   panel.style.setProperty('--hy-scale', hyScale());
-  if(!HY){
-    body.innerHTML = '<div class="card sp-empty">جاري تحميل كتاب الترانيم…</div>';
-    try{ await hyLoad(); }
-    catch(e){ body.innerHTML = '<div class="card sp-empty">معرفناش نفتح كتاب الترانيم دلوقتي. اتأكد إن النت شغال وجرّب تاني.<br><br><button class="ghost" onclick="renderHymns()">🔄 جرّب تاني</button></div>'; return; }
-  }
-  document.getElementById('hySub').textContent = `كتاب «${HY.book}» · ${HY.h.length} ترنيمة`;
   document.getElementById('hyTop').style.display = hyOpen ? 'none' : '';
+  hyRenderTabs();
+  document.getElementById('hyBookTop').style.display = hyView === 'book' ? '' : 'none';
+  if(!HY){
+    body.innerHTML = '<div class="hy-empty">جاري تحميل كتاب الترانيم…</div>';
+    try{ await hyLoad(); }
+    catch(e){ body.innerHTML = '<div class="hy-empty">معرفناش نفتح كتاب الترانيم دلوقتي. اتأكد إن النت شغال وجرّب تاني.<br><br><button class="ghost" onclick="renderHymns()">🔄 جرّب تاني</button></div>'; return; }
+  }
+  document.getElementById('hySub').textContent = `«${HY.book}» · ${HY.h.length} ترنيمة`;
+  if(!HYS && !hysLoading) hysLoad().then(()=>{ hyRenderTabs(); if(hyView === 'sets' && !hyOpen) hyRenderSets(body); }).catch(()=>{});
   if(hyOpen) return hyRenderOne(body, hyGet(hyOpen));
+  if(hyView === 'sets') return hyRenderSets(body);
   hyRenderChips();
   hyRenderList(body);
 }
+function hyRenderTabs(){
+  const box = document.getElementById('hyTabs'); if(!box) return;
+  const next = HYS ? hysUpcoming().map(k=>(HYS.sets[k] && HYS.sets[k].h || []).length).find(n=>n > 0) : 0;
+  box.innerHTML = `<button type="button" data-hyview="book" class="${hyView === 'book' ? 'on' : ''}">📖 كل الترانيم</button>`
+    + `<button type="button" data-hyview="sets" class="${hyView === 'sets' ? 'on' : ''}">🎶 ترانيم الاجتماع${next ? `<small>${next}</small>` : ''}</button>`;
+}
+const HY_CAT_ICONS = { all:'📖', fav:'⭐', new:'🎉', xmas:'🌟', fast:'🌿', cross:'✝️', res:'🕊️', mary:'👑', saints:'🛡️', gen:'🎵' };
+const HY_CAT_SHORT = { new:'رأس السنة', xmas:'الميلاد', fast:'الصوم', cross:'الآلام', res:'القيامة', mary:'العدرا', saints:'القديسين', gen:'عامة' };
 function hyRenderChips(){
   const box = document.getElementById('hyChips');
   const counts = {}; HY.h.forEach(h=>{ counts[h.c] = (counts[h.c]||0) + 1; });
-  const favN = hyFavs().length;
-  const chips = [['all','الكل', HY.h.length], ['fav','⭐ المفضلة', favN]].concat(HY.cats.map(([k,t])=>[k, t, counts[k]||0]));
-  box.innerHTML = chips.map(([k,t,c])=>`<button type="button" data-hycat="${k}" class="${hyCat === k ? 'on' : ''}">${escHtml(t)}<small>${c}</small></button>`).join('');
+  const chips = [['all','الكل', HY.h.length], ['fav','المفضلة', hyFavs().length]].concat(HY.cats.map(([k,t])=>[k, HY_CAT_SHORT[k] || t, counts[k]||0]));
+  box.innerHTML = chips.map(([k,t,c])=>`<button type="button" data-hycat="${k}" class="${hyCat === k ? 'on' : ''}"><i>${HY_CAT_ICONS[k] || '🎵'}</i>${escHtml(t)}<small>${c}</small></button>`).join('');
+}
+// one hymn a day, the same on every phone
+function hyOfToday(){
+  const d = new Date(); const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  return HY.h[(day * 37) % HY.h.length];
 }
 function hyRenderList(body){
   const q = hyQ.trim();
-  let list, head = '';
+  let list;
   const marks = q && !/^\d+$/.test(hyNorm(q)) ? hyNorm(q).split(' ') : null;
+  const catTitle = hyCat === 'all' ? 'كل الترانيم' : hyCat === 'fav' ? 'المفضلة' : ((HY.cats.find(c=>c[0] === hyCat) || [,''])[1]);
   if(q){
     list = hySearch(q) || [];
     if(hyCat !== 'all') list = list.filter(h=>hyCat === 'fav' ? hyIsFav(h.n) : h.c === hyCat);
-    head = list.length ? `<div class="hy-sec">لقينا ${list.length} ترنيمة فيها «${escHtml(q)}»</div>` : '';
   }else{
     list = hyCat === 'all' ? HY.h : hyCat === 'fav' ? hyFavs().map(hyGet).filter(Boolean) : HY.h.filter(h=>h.c === hyCat);
   }
   let html = '';
   if(!q && hyCat === 'all'){
+    const t = hyOfToday(), first = [].concat(...t.b.map(b=>b.l))[0] || '';
+    html += `<div class="hy-today" data-hy="${t.n}"><div style="flex:1;min-width:0;"><div class="k">✦ ترنيمة النهارده</div><b>${escHtml(t.t)}</b><p>${hyLineHtml(first)}</p></div><button type="button" class="go" data-hypray="${t.n}">📺 صلّي بيها</button></div>`;
     const rec = hyLs('khodam_hy_recent', []).map(hyGet).filter(Boolean);
-    if(rec.length) html += `<div class="hy-sec">🕘 آخر حاجة فتحتها</div>` + rec.map(h=>hyRow(h)).join('') + `<div class="hy-sec" style="margin-top:12px;">📖 كل الترانيم</div>`;
+    if(rec.length) html += `<div class="hy-lh">آخر حاجة فتحتها</div><div class="hy-list">${rec.map(h=>hyRow(h)).join('')}</div>`;
   }
+  html += `<div class="hy-lh">${q ? 'نتيجة البحث' : escHtml(catTitle)}<small>${list.length ? hyCountWord(list.length) : ''}</small></div>`;
   if(!list.length){
-    html += `<div class="sp-empty">${q ? 'مالقيناش ترنيمة فيها الكلام ده. جرّب كلمة تانية أو جزء من الكلمة.' : hyCat === 'fav' ? 'لسه ما عندكش ترانيم في المفضلة. افتح أي ترنيمة ودوس ☆ جنب اسمها.' : 'مفيش ترانيم هنا.'}</div>`;
+    html += `<div class="hy-list"><div class="hy-empty">${q ? 'مالقيناش ترنيمة فيها الكلام ده. جرّب كلمة تانية أو جزء من الكلمة.' : hyCat === 'fav' ? 'لسه ما عندكش ترانيم في المفضلة. افتح أي ترنيمة ودوس ☆ فوق.' : 'مفيش ترانيم هنا.'}</div></div>`;
   }else{
     const cap = hyShowAll || q ? list.length : 60;
-    html += head + list.slice(0, cap).map(h=>hyRow(h, marks)).join('');
+    html += `<div class="hy-list">${list.slice(0, cap).map(h=>hyRow(h, marks)).join('')}</div>`;
     if(list.length > cap) html += `<button class="ghost hy-more" type="button" id="hyMore">اعرض الباقي (${list.length - cap})</button>`;
   }
   if(q) html += '<div class="hy-note">مش لازم تكتب الهمزة أو التاء المربوطة صح… هيلاقيها برضه 👌 وتقدر تكتب رقم الترنيمة.</div>';
-  body.innerHTML = `<div class="card" style="padding-top:12px;">${html}</div>`;
+  body.innerHTML = html;
   const more = document.getElementById('hyMore'); if(more) more.onclick = ()=>{ hyShowAll = true; hyRenderList(body); };
 }
-function hyOpenHymn(n){ hyOpen = n; hyAddRecent(n); renderHymns(); window.scrollTo({ top: 0 }); }
+function hyOpenHymn(n){ hyFrom = hyView; hyOpen = n; hyAddRecent(n); renderHymns(); window.scrollTo({ top: 0 }); }
+function hyBlocksHtml(h, marks){
+  return h.b.map(b=>{
+    const lines = b.l.map(l=>hyLineHtml(l, marks)).join('<br>');
+    return b.k === 'q' ? `<div class="hy-q"><span class="ql">✦ القرار ✦</span>${lines}</div>` : `<div class="hy-v">${b.n ? `<span class="vn">— ${hyAr(b.n)} —</span>` : ''}${lines}</div>`;
+  }).join('');
+}
 function hyRenderOne(body, h){
   if(!h){ hyOpen = 0; return renderHymns(); }
   const marks = hyQ.trim() && !/^\d+$/.test(hyNorm(hyQ)) ? hyNorm(hyQ).split(' ') : null;
   const cat = (HY.cats.find(c=>c[0] === h.c) || [,''])[1];
-  const blocks = h.b.map(b=>{
-    const lines = b.l.map(l=>hyLineHtml(l, marks)).join('<br>');
-    return b.k === 'q' ? `<div class="hy-q"><div class="ql">القرار</div>${lines}</div>` : `<div class="hy-v"><span class="vn">${b.n || ''}</span><div>${lines}</div></div>`;
-  }).join('');
-  const prev = hyGet(h.n - 1), next = hyGet(h.n + 1);
-  body.innerHTML = `<div class="card">
-    <button class="hy-back" type="button" id="hyBack">› رجوع للترانيم</button>
-    <div class="hy-head"><div class="hy-n" style="flex-basis:40px;height:40px;font-size:.95rem;">${h.n}</div><h2>${escHtml(h.t)}</h2>
-      <button type="button" class="hy-star ${hyIsFav(h.n) ? 'on' : ''}" id="hyFav" title="المفضلة" aria-label="المفضلة">${hyIsFav(h.n) ? '★' : '☆'}</button></div>
-    <div class="hy-meta"><span>${escHtml(cat)}</span><span class="hy-fs"><button class="ghost" type="button" id="hyFontUp" title="تكبير الخط">أ+</button><button class="ghost" type="button" id="hyFontDown" title="تصغير الخط">أ-</button></span></div>
-    <div class="hy-bar">
-      <button class="primary" type="button" id="hyPray">📺 اعرضها للصلاة</button>
-      <button class="ghost" type="button" id="hyShare">📤 شير</button>
-      <button class="ghost" type="button" id="hyCopy">📋 نسخ</button>
-    </div>
-  </div>
-  <div class="card hy-body">${blocks}</div>
+  const prev = hyGet(h.n - 1), next = hyGet(h.n + 1), fav = hyIsFav(h.n);
+  body.innerHTML = `
+  <div class="hy-topbar"><button class="hy-back" type="button" id="hyBack">› ${hyFrom === 'sets' ? 'ترانيم الاجتماع' : 'الترانيم'}</button>
+    <div class="hy-tools"><button type="button" id="hyFontUp" title="تكبير الخط">أ+</button><button type="button" id="hyFontDown" title="تصغير الخط">أ-</button>
+    <button type="button" class="${fav ? 'on' : ''}" id="hyFav" title="المفضلة" aria-label="المفضلة">${fav ? '★' : '☆'}</button></div></div>
+  <div class="hy-page"><div class="hy-orn">✦ ☩ ✦</div><h2>${escHtml(h.t)}</h2><div class="hy-pmeta">ترنيمة ${hyAr(h.n)} · ${escHtml(cat)}</div>
+    <div class="hy-body">${hyBlocksHtml(h, marks)}</div><div class="hy-orn" style="margin-top:8px;">✦ ✦ ✦</div></div>
+  <div class="hy-fab"><button class="p" type="button" id="hyPray">📺 صلّي بيها</button><button type="button" id="hyShare">📤 شير</button><button type="button" id="hyCopy">📋 نسخ</button>${hyCanEdit() ? '<button type="button" id="hyToSet">➕ للاجتماع</button>' : ''}</div>
   <div class="hy-nav">
     ${next ? `<button class="ghost" type="button" data-hy="${next.n}">› ${next.n}. ${escHtml(next.t)}</button>` : '<span></span>'}
     ${prev ? `<button class="ghost" type="button" data-hy="${prev.n}">${prev.n}. ${escHtml(prev.t)} ‹</button>` : ''}
   </div>`;
-  document.getElementById('hyBack').onclick = ()=>{ hyOpen = 0; renderHymns(); };
+  document.getElementById('hyBack').onclick = ()=>{ hyOpen = 0; hyView = hyFrom; renderHymns(); };
   document.getElementById('hyFav').onclick = ()=>{ hyToggleFav(h.n); hyRenderOne(body, h); };
-  document.getElementById('hyPray').onclick = ()=>hyShowOpen(h);
+  document.getElementById('hyPray').onclick = ()=>hyShowOpen([h]);
   document.getElementById('hyShare').onclick = ()=>hyShare(h);
+  const toSet = document.getElementById('hyToSet'); if(toSet) toSet.onclick = ()=>hysAddSheet([h.n]);
   document.getElementById('hyCopy').onclick = async e=>{
     const b = e.currentTarget;
-    try{ await navigator.clipboard.writeText(h.t + '\n\n' + hyPlainText(h)); b.textContent = '✓ اتنسخت'; }catch(err){ b.textContent = 'مقدرناش ننسخ'; }
+    try{ await navigator.clipboard.writeText(h.t + '\n\n' + hyPlainText(h)); b.textContent = '✓ اتنسخت'; }catch(err){ b.textContent = 'مقدرناش'; }
     setTimeout(()=>{ b.textContent = '📋 نسخ'; }, 1600);
   };
   const scale = d=>{ const v = Math.min(1.9, Math.max(0.85, Math.round((hyScale() + d) * 100) / 100)); hySet('khodam_hy_scale', v); document.getElementById('panel-hymns').style.setProperty('--hy-scale', v); };
@@ -14427,6 +14562,209 @@ function hyPlainText(h){
     if(b.n) lines[0] = b.n + '- ' + lines[0];
     return lines.join('\n');
   }).join('\n\n');
+}
+
+/* ---------- ترانيم الاجتماع: a hymn list per meeting day, shared online ----------
+   Stored in its own key: { sets: { "2026-12-04": { h:[73, 6, 219], by:"name", at:ms } } }.
+   Every change re-reads the latest copy and applies just that change, so two people
+   editing at once never overwrite each other. */
+const HYS_KEY = 'khodam_hymn_sets';
+let HYS = null, HYS_REV = -1, hysLoading = null, hysWatching = false, hysPastOpen = false;
+function hysParse(v){ try{ const d = JSON.parse(v); return d && d.sets ? d : { sets:{} }; }catch(e){ return { sets:{} }; } }
+function hysLoad(force){
+  if(HYS && !force) return Promise.resolve(HYS);
+  if(hysLoading && !force) return hysLoading;
+  hysLoading = (async ()=>{
+    try{
+      if(window.storage.getWithRev){ const r = await window.storage.getWithRev(HYS_KEY); HYS_REV = r.rev || 0; HYS = r.exists && r.value ? hysParse(r.value) : { sets:{} }; }
+      else{ const r = await window.storage.get(HYS_KEY, true); HYS = r && r.value ? hysParse(r.value) : { sets:{} }; }
+    }catch(e){
+      if(e && (e.notFound || /not found/.test(e.message || ''))) HYS = { sets:{} };
+      else { hysLoading = null; throw e; }
+    }
+    hysLoading = null;
+    if(!hysWatching && window.storage.watch){
+      hysWatching = true;
+      try{ window.storage.watch(HYS_KEY, rev=>{ if(rev !== HYS_REV) hysLoad(true).then(hysRefresh).catch(()=>{}); }); }catch(e){}
+    }
+    return HYS;
+  })();
+  return hysLoading;
+}
+function hysRefresh(){
+  hyRenderTabs();
+  const panel = document.getElementById('panel-hymns');
+  if(hyView === 'sets' && !hyOpen && panel && panel.classList.contains('active')) hyRenderSets(document.getElementById('hyBody'));
+}
+async function hysUpdate(fn){
+  const by = currentUser ? currentUser.name : '';
+  const apply = d=>{ fn(d, by); Object.keys(d.sets).forEach(k=>{ if(!(d.sets[k].h || []).length) delete d.sets[k]; }); return d; };
+  if(!window.storage.setIfRev){
+    const d = apply(hysParse(JSON.stringify(HYS || { sets:{} })));
+    await window.storage.set(HYS_KEY, JSON.stringify(d), true); HYS = d; return d;
+  }
+  for(let a = 0; a < 6; a++){
+    const r = await window.storage.getWithRev(HYS_KEY);
+    const d = apply(r.exists && r.value ? hysParse(r.value) : { sets:{} });
+    const res = await window.storage.setIfRev(HYS_KEY, JSON.stringify(d), r.rev || 0);
+    if(res.ok){ HYS = d; HYS_REV = (r.rev || 0) + 1; return d; }
+    await new Promise(x=>setTimeout(x, 200 + Math.random() * 300));
+  }
+  throw new Error('hymn lists busy');
+}
+function hysSet(d, k, by){ const s = d.sets[k] || (d.sets[k] = { h:[] }); s.h = s.h || []; s.by = by; s.at = Date.now(); return s; }
+async function hysDo(fn, what){
+  try{ await hysUpdate(fn); }
+  catch(e){ console.warn('hymn lists', e); alert('مقدرناش نحفظ التعديل دلوقتي. اتأكد إن النت شغال وجرّب تاني.'); return false; }
+  if(what && typeof auditPush === 'function') try{ auditPush({ area:'الترانيم', action: what.action, target: what.target, changes: what.changes || [] }); }catch(e){}
+  hysRefresh();
+  return true;
+}
+// the next Friday and Sunday (today counts), plus any later day that already has a list
+function hysUpcoming(){
+  const t = new Date(); t.setHours(0,0,0,0);
+  const today = dateStr(t), out = new Set();
+  [5, 0].forEach(dow=>{ const d = new Date(t); while(d.getDay() !== dow) d.setDate(d.getDate() + 1); out.add(dateStr(d)); });
+  if(HYS) Object.keys(HYS.sets).forEach(k=>{ if(k >= today && (HYS.sets[k].h || []).length) out.add(k); });
+  return [...out].sort();
+}
+function hysPast(){ const today = todayStr(); return HYS ? Object.keys(HYS.sets).filter(k=>k < today && (HYS.sets[k].h || []).length).sort().reverse() : []; }
+function hysTitle(k){ return 'اجتماع ' + AR_DAYS[new Date(k + 'T00:00:00').getDay()]; }
+function hysWhen(k, first){
+  const d = new Date(k + 'T00:00:00'), diff = Math.round((d - new Date(todayStr() + 'T00:00:00')) / 864e5);
+  return `${AR_DAYS[d.getDay()]} ${d.getDate()} ${AR_MONTHS[d.getMonth() + 1]}` + (diff === 0 ? ' · النهارده' : diff === 1 ? ' · بكرة' : first ? ' · الاجتماع الجاي' : diff < 0 ? ' ' + d.getFullYear() : '');
+}
+const hysList = k=>((HYS && HYS.sets[k] && HYS.sets[k].h) || []).map(hyGet).filter(Boolean);
+function hysCard(k, i, ed, past){
+  const s = (HYS && HYS.sets[k]) || {}, list = hysList(k), live = ed && !past;
+  return `<div class="hy-mt${past ? ' past' : ''}" data-set="${k}">
+    <div class="hd"><div><b>${hysTitle(k)}</b><small>${hysWhen(k, i === 0 && !past)}</small></div><span class="hy-badge">${hyCountWord(list.length)}</span></div>
+    ${list.map((h, j)=>`<div class="hy-it"><span class="o">${j + 1}</span><div class="tt" data-hy="${h.n}"><b>${escHtml(h.t)}</b><small>ترنيمة ${hyAr(h.n)}</small></div>${live ? `<div class="hy-mv"><button type="button" data-mv="-1" data-n="${h.n}" ${j === 0 ? 'disabled' : ''} aria-label="طلّعها">▲</button><button type="button" data-mv="1" data-n="${h.n}" ${j === list.length - 1 ? 'disabled' : ''} aria-label="نزّلها">▼</button><button type="button" class="del" data-del="${h.n}" aria-label="شيلها">✕</button></div>` : ''}</div>`).join('')}
+    ${list.length ? '' : `<div class="hy-mempty">${ed ? 'لسه مفيش ترانيم. دوس «ضيف ترنيمة»، أو افتح أي ترنيمة ودوس «➕ للاجتماع».' : 'لسه ما اتحطتش ترانيم للاجتماع ده.'}</div>`}
+    ${live ? '<button type="button" class="hy-add" data-add>➕ ضيف ترنيمة</button>' : ''}
+    ${list.length ? `<button type="button" class="hy-play${i > 0 || past ? ' soft' : ''}" data-play>📺 ${list.length > 1 ? 'صلّي بيهم كلهم ورا بعض' : 'صلّي بيها'}</button>` : ''}
+    ${past && ed ? '<button type="button" class="hy-add" data-reuse>↺ استخدمها تاني لاجتماع جاي</button>' : ''}
+    ${s.by ? `<div class="hy-mnote">جهّزها: ${escHtml(s.by)} · كل الخدام شايفينها</div>` : ''}
+  </div>`;
+}
+function hyRenderSets(body){
+  if(!HYS){
+    body.innerHTML = '<div class="hy-empty">جاري تحميل ترانيم الاجتماع…</div>';
+    hysLoad().then(()=>{ if(hyView === 'sets' && !hyOpen) hyRenderSets(body); })
+      .catch(()=>{ body.innerHTML = '<div class="hy-empty">معرفناش نجيب ترانيم الاجتماع دلوقتي. اتأكد إن النت شغال.<br><br><button class="ghost" type="button" data-hys-retry>🔄 جرّب تاني</button></div>'; });
+    return;
+  }
+  const ed = hyCanEdit(), past = hysPast();
+  let html = hysUpcoming().map((k, i)=>hysCard(k, i, ed, false)).join('');
+  if(ed) html += '<div class="hy-links"><button class="ghost" type="button" data-hys-other>📅 جهّز ترانيم ليوم تاني</button></div>';
+  if(past.length){
+    html += `<div class="hy-links"><button class="ghost" type="button" data-hys-past>🕘 الاجتماعات اللي فاتت (${past.length}) ${hysPastOpen ? '▴' : '▾'}</button></div>`;
+    if(hysPastOpen) html += past.slice(0, 20).map(k=>hysCard(k, 1, ed, true)).join('');
+  }
+  html += `<div class="hy-mnote" style="margin-top:12px;">${ed ? 'القوايم دي بتتحفظ أونلاين، وكل الخدام بيشوفوها ويقدروا يعرضوها من موبايلاتهم.' : 'القوايم دي بيجهّزها المسؤول عن الترانيم، وتقدر تعرضها من هنا على طول.'}</div>`;
+  body.innerHTML = html;
+}
+async function hysSetsClick(e){
+  const card = e.target.closest('[data-set]');
+  if(e.target.closest('[data-hys-retry]')){ hyRenderSets(document.getElementById('hyBody')); return true; }
+  if(e.target.closest('[data-hys-past]')){ hysPastOpen = !hysPastOpen; hyRenderSets(document.getElementById('hyBody')); return true; }
+  if(e.target.closest('[data-hys-other]')){ hysOtherDaySheet(); return true; }
+  if(!card) return false;
+  const k = card.dataset.set, title = hysTitle(k) + ' ' + k;
+  const mv = e.target.closest('[data-mv]'), del = e.target.closest('[data-del]');
+  if(mv){
+    const n = +mv.dataset.n, d = +mv.dataset.mv;
+    card.querySelectorAll('button').forEach(b=>b.disabled = true);
+    await hysDo((x, by)=>{ const s = hysSet(x, k, by), i = s.h.indexOf(n), j = i + d; if(i < 0 || j < 0 || j >= s.h.length) return; s.h.splice(i, 1); s.h.splice(j, 0, n); });
+    return true;
+  }
+  if(del){
+    const n = +del.dataset.del, h = hyGet(n);
+    card.querySelectorAll('button').forEach(b=>b.disabled = true);
+    await hysDo((x, by)=>{ const s = hysSet(x, k, by); s.h = s.h.filter(v=>v !== n); }, { action:'شال ترنيمة من الاجتماع', target:title, changes:[{ f:'الترنيمة', from: n + '. ' + (h ? h.t : '') }] });
+    return true;
+  }
+  if(e.target.closest('[data-add]')){ hysPickSheet(k); return true; }
+  if(e.target.closest('[data-play]')){ const list = hysList(k); if(list.length) hyShowOpen(list, hysTitle(k)); return true; }
+  if(e.target.closest('[data-reuse]')){ hysAddSheet(((HYS.sets[k] || {}).h || []).slice(), 'استخدمها لأنهي اجتماع؟'); return true; }
+  return false;
+}
+
+/* bottom sheet */
+function hySheetClose(){ const el = document.getElementById('hySheet'); if(el) el.remove(); }
+function hySheetOpen(inner){
+  hySheetClose();
+  const el = document.createElement('div'); el.id = 'hySheet';
+  el.innerHTML = `<div class="shade"></div><div class="sh" role="dialog"><div class="g"></div>${inner}</div>`;
+  document.body.appendChild(el);
+  el.querySelector('.shade').onclick = hySheetClose;
+  return el;
+}
+// add one hymn (from its page) or a whole old list to one of the coming meetings
+async function hysAddSheet(nums, heading){
+  try{ await hysLoad(); }catch(e){ alert('معرفناش نجيب ترانيم الاجتماع دلوقتي. اتأكد إن النت شغال.'); return; }
+  const one = nums.length === 1 ? hyGet(nums[0]) : null;
+  const ups = hysUpcoming();
+  const has = k=>((HYS.sets[k] || {}).h || []);
+  const allIn = k=>nums.every(n=>has(k).includes(n));
+  let pick = ups.find(k=>!allIn(k)) || '';
+  const el = hySheetOpen(`<h3>${heading || 'ضيفها لأنهي اجتماع؟'}</h3><p class="s">${one ? '«' + escHtml(one.t) + '» هتتضاف في آخر القايمة' : hyCountWord(nums.length) + ' هيتضافوا في آخر القايمة'}</p>
+    ${ups.map(k=>{ const c = has(k).length; return `<button type="button" class="op" data-k="${k}" ${allIn(k) ? 'disabled style="opacity:.55"' : ''}><i>🗓️</i><div><b>${hysTitle(k)}</b><small>${hysWhen(k)} · ${allIn(k) ? 'موجودة فيها بالفعل ✓' : c ? 'فيه ' + hyCountWord(c) : 'لسه فاضية'}</small></div><span class="ck"></span></button>`; }).join('')}
+    <button type="button" class="op" data-k="other"><i>📅</i><div><b>يوم تاني…</b><small>اختار اليوم من النتيجة</small></div><span class="ck"></span></button>
+    <input type="date" class="hy-date" style="display:none;" min="${todayStr()}">
+    <button type="button" class="ok">➕ ضيف${one ? 'ها' : 'هم'}</button><div class="msg"></div>`);
+  const date = el.querySelector('.hy-date'), ok = el.querySelector('.ok'), msg = el.querySelector('.msg');
+  const sync = ()=>{
+    el.querySelectorAll('.op').forEach(b=>{ const on = b.dataset.k === pick; b.classList.toggle('on', on); b.querySelector('.ck').textContent = on ? '✓' : ''; });
+    date.style.display = pick === 'other' ? '' : 'none';
+    ok.disabled = !pick || (pick === 'other' && !date.value);
+  };
+  el.querySelectorAll('.op').forEach(b=>b.onclick = ()=>{ pick = b.dataset.k; sync(); if(pick === 'other') date.focus(); });
+  date.oninput = sync;
+  ok.onclick = async ()=>{
+    const k = pick === 'other' ? date.value : pick; if(!k) return;
+    if(k < todayStr()){ msg.textContent = 'اختار يوم النهارده أو بعده.'; return; }
+    ok.disabled = true; msg.textContent = 'بنحفظ…';
+    const done = await hysDo((x, by)=>{ const s = hysSet(x, k, by); nums.forEach(n=>{ if(!s.h.includes(n)) s.h.push(n); }); },
+      { action:'ضاف ترانيم للاجتماع', target: hysTitle(k) + ' ' + k, changes: nums.map(n=>({ f:'الترنيمة', to: n + '. ' + ((hyGet(n) || {}).t || '') })) });
+    if(!done){ ok.disabled = false; msg.textContent = ''; return; }
+    msg.textContent = `✓ اتضافت لـ${hysTitle(k)}`;
+    setTimeout(hySheetClose, 900);
+  };
+  sync();
+}
+// pick hymns for one meeting: search, tap ➕, the sheet stays open to add more
+function hysPickSheet(k){
+  const el = hySheetOpen(`<h3>ضيف ترنيمة</h3><p class="s">${hysTitle(k)} · ${hysWhen(k)}</p>
+    <div class="hy-search" style="margin-top:0;"><span aria-hidden="true">🔎</span><input type="text" inputmode="search" class="hy-pq" placeholder="دوّر بالاسم أو بكلمة أو بالرقم…" autocomplete="off"></div>
+    <div class="pick"></div><button type="button" class="ok" style="margin-top:12px;">تمام ✓</button>`);
+  const inp = el.querySelector('.hy-pq'), box = el.querySelector('.pick');
+  const draw = ()=>{
+    const q = inp.value.trim(), inSet = ((HYS && HYS.sets[k] || {}).h || []);
+    let list = q ? (hySearch(q) || []) : hyLs('khodam_hy_recent', []).map(hyGet).filter(Boolean).concat(hyFavs().map(hyGet).filter(Boolean), HY.h);
+    list = list.filter((h, i, a)=>a.indexOf(h) === i).slice(0, q ? 80 : 40);
+    const marks = q && !/^\d+$/.test(hyNorm(q)) ? hyNorm(q).split(' ') : null;
+    box.innerHTML = list.length ? list.map(h=>{ const on = inSet.includes(h.n); return hyRow(h, marks, on ? '<span class="hy-badge">✓ اتضافت</span>' : `<button type="button" class="add1" data-add1="${h.n}">➕ ضيف</button>`).replace('class="hy-row"', 'class="hy-row' + (on ? ' in' : '') + '"').replace(/ data-hy="\d+"/, ''); }).join('')
+      : '<div class="hy-empty">مالقيناش ترنيمة بالكلام ده.</div>';
+  };
+  let t = null;
+  inp.oninput = ()=>{ clearTimeout(t); t = setTimeout(draw, 160); };
+  box.onclick = async e=>{
+    const b = e.target.closest('[data-add1]'); if(!b) return;
+    const n = +b.dataset.add1; b.disabled = true; b.textContent = '…';
+    const ok = await hysDo((x, by)=>{ const s = hysSet(x, k, by); if(!s.h.includes(n)) s.h.push(n); },
+      { action:'ضاف ترنيمة للاجتماع', target: hysTitle(k) + ' ' + k, changes:[{ f:'الترنيمة', to: n + '. ' + ((hyGet(n) || {}).t || '') }] });
+    if(ok) draw(); else { b.disabled = false; b.textContent = '➕ ضيف'; }
+  };
+  el.querySelector('.ok').onclick = hySheetClose;
+  draw();
+}
+function hysOtherDaySheet(){
+  const el = hySheetOpen(`<h3>جهّز ترانيم ليوم تاني</h3><p class="s">زي حفلة أو يوم روحي أو اجتماع مش في ميعاده</p>
+    <input type="date" class="hy-date" min="${todayStr()}"><button type="button" class="ok" disabled>كمّل واختار الترانيم ‹</button><div class="msg"></div>`);
+  const date = el.querySelector('.hy-date'), ok = el.querySelector('.ok');
+  date.oninput = ()=>{ ok.disabled = !date.value || date.value < todayStr(); };
+  ok.onclick = ()=>{ if(date.value) hysPickSheet(date.value); };
 }
 
 /* the share picture: same paper, gold frame and Ϣⲙϣⲉ signature as the readings, but each stanza
@@ -14510,7 +14848,8 @@ async function hyShare(h){
 }
 
 /* prayer mode: one stanza at a time, full screen, big letters; the chorus comes back after
-   every verse (unless the book already repeats it), swipe / arrows / tap the sides to move */
+   every verse (unless the book already repeats it), swipe / arrows / tap the sides to move.
+   With a meeting list it goes on to the next hymn by itself, and the list sits on top. */
 let hyShowState = null;
 function hySlides(h){
   const q = h.b.find(b=>b.k === 'q');
@@ -14526,20 +14865,24 @@ function hySlides(h){
   });
   return slides;
 }
-function hyShowOpen(h){
+function hyShowOpen(queue, listTitle){
+  if(!Array.isArray(queue)) queue = [queue];
+  queue = queue.filter(Boolean); if(!queue.length) return;
   hyShowClose();
   const el = document.createElement('div'); el.id = 'hyShow';
   try{ if(localStorage.getItem('khodam_hy_show_light') === '1') el.classList.add('light'); }catch(e){}
-  el.innerHTML = `<div class="top"><b>${escHtml(h.t)}</b><div style="display:flex;gap:8px;">
+  el.innerHTML = `<div class="top"><div class="tl"><b></b></div>${queue.length > 1 ? '<div class="hq"></div>' : ''}<div style="display:flex;gap:8px;">
       <button type="button" class="hs-theme" title="خلفية فاتحة / غامقة">☀️ / 🌙</button><button type="button" class="hs-x">✕ خروج</button></div></div>
     <div class="mid"><div class="lbl"></div><div class="txt"></div></div>
-    <div class="bot"><button type="button" class="nb hs-prev" aria-label="اللي قبله">›</button><div><div class="dots"></div><div class="pos"></div></div><button type="button" class="nb hs-next" aria-label="اللي بعده">‹</button></div>`;
+    <div class="bot"><button type="button" class="nb hs-prev" aria-label="اللي قبله">›</button><div><div class="dots"></div><div class="pos"></div></div>${queue.length > 1 ? '<button type="button" class="nx" style="display:none;"></button>' : ''}<button type="button" class="nb hs-next" aria-label="اللي بعده">‹</button></div>`;
   document.body.appendChild(el);
-  hyShowState = { h, el, slides: hySlides(h), i: 0, wake: null };
+  hyShowState = { queue, qi: 0, listTitle: listTitle || '', h: queue[0], el, slides: hySlides(queue[0]), i: 0, wake: null };
   el.querySelector('.hs-x').onclick = hyShowClose;
-  el.querySelector('.hs-theme').onclick = ()=>{ el.classList.toggle('light'); try{ localStorage.setItem('khodam_hy_show_light', el.classList.contains('light') ? '1' : '0'); }catch(e){} };
+  el.querySelector('.hs-theme').onclick = ()=>{ el.classList.toggle('light'); try{ localStorage.setItem('khodam_hy_show_light', el.classList.contains('light') ? '1' : '0'); }catch(e){} hyShowRender(); };
   el.querySelector('.hs-prev').onclick = ()=>hyShowGo(-1);
   el.querySelector('.hs-next').onclick = ()=>hyShowGo(1);
+  const nx = el.querySelector('.nx'); if(nx) nx.onclick = ()=>hyShowJump(hyShowState.qi + 1);
+  const hq = el.querySelector('.hq'); if(hq) hq.onclick = e=>{ const b = e.target.closest('[data-qi]'); if(b) hyShowJump(+b.dataset.qi); };
   el.querySelector('.mid').onclick = e=>{ const r = el.getBoundingClientRect(); hyShowGo(e.clientX < r.left + r.width/2 ? 1 : -1); };
   let sx = null, sy = null;
   el.addEventListener('touchstart', e=>{ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive:true });
@@ -14556,16 +14899,39 @@ function hyShowKey(e){
   if(e.key === 'ArrowLeft' || e.key === 'PageDown' || e.key === ' ' || e.key === 'ArrowDown'){ e.preventDefault(); hyShowGo(1); }
   if(e.key === 'ArrowRight' || e.key === 'PageUp' || e.key === 'ArrowUp'){ e.preventDefault(); hyShowGo(-1); }
 }
-function hyShowGo(d){ const s = hyShowState; if(!s) return; const i = Math.min(s.slides.length - 1, Math.max(0, s.i + d)); if(i === s.i) return; s.i = i; hyShowRender(); }
+function hyShowJump(qi, atEnd){
+  const s = hyShowState; if(!s || qi < 0 || qi >= s.queue.length) return;
+  s.qi = qi; s.h = s.queue[qi]; s.slides = hySlides(s.h); s.i = atEnd ? s.slides.length - 1 : 0;
+  hyShowRender();
+}
+function hyShowGo(d){
+  const s = hyShowState; if(!s) return;
+  const i = s.i + d;
+  if(i >= s.slides.length){ if(s.qi < s.queue.length - 1) hyShowJump(s.qi + 1); return; }
+  if(i < 0){ if(s.qi > 0) hyShowJump(s.qi - 1, true); return; }
+  s.i = i; hyShowRender();
+}
 function hyShowRender(){
   const s = hyShowState; if(!s) return;
-  const sl = s.slides[s.i], el = s.el;
-  el.querySelector('.lbl').textContent = sl.title ? '🎵 ترنيمة ' + s.h.n : (sl.label ? '✦ ' + sl.label + ' ✦' : '');
+  const sl = s.slides[s.i], el = s.el, many = s.queue.length > 1;
+  const lastSlide = s.i === s.slides.length - 1, lastHymn = s.qi === s.queue.length - 1;
+  el.querySelector('.top b').textContent = s.h.t;
+  el.querySelector('.lbl').textContent = sl.title ? '🎵 ترنيمة ' + s.h.n + (many ? ` · ${s.qi + 1} من ${s.queue.length}` : '') : (sl.label ? '✦ ' + sl.label + ' ✦' : '');
   el.querySelector('.txt').innerHTML = sl.title ? `<span style="font-family:'Amiri',serif;color:${el.classList.contains('light') ? '#7A2E2E' : '#f3dc8c'}">${escHtml(s.h.t)}</span>` : sl.lines.map(l=>hyLineHtml(l)).join('<br>');
-  el.querySelector('.hs-prev').disabled = s.i === 0;
-  el.querySelector('.hs-next').disabled = s.i === s.slides.length - 1;
+  el.querySelector('.hs-prev').disabled = s.i === 0 && s.qi === 0;
+  el.querySelector('.hs-next').disabled = lastSlide && lastHymn;
   el.querySelector('.dots').innerHTML = s.slides.length <= 24 ? s.slides.map((x, k)=>`<i class="${k === s.i ? 'on' : ''}"></i>`).join('') : '';
-  el.querySelector('.pos').textContent = s.i === s.slides.length - 1 ? 'آمين 🙏 · دوس ✕ للخروج' : (s.i === 0 ? 'اسحب أو دوس على الشاشة أو الأسهم عشان تكمل' : `${s.i} من ${s.slides.length - 1}`);
+  const where = s.i === 0 ? '' : `المقطع ${s.i} من ${s.slides.length - 1}`;
+  el.querySelector('.pos').textContent = lastSlide && lastHymn ? 'آمين 🙏 · دوس ✕ للخروج'
+    : lastSlide ? 'كمّل للترنيمة الجاية ‹'
+    : (s.i === 0 && s.qi === 0 ? 'اسحب أو دوس على الشاشة أو الأسهم عشان تكمل' : [where, many ? `ترنيمة ${s.qi + 1} من ${s.queue.length}` : ''].filter(Boolean).join(' · '));
+  const hq = el.querySelector('.hq');
+  if(hq){
+    hq.innerHTML = s.queue.map((h, k)=>`<button type="button" data-qi="${k}" class="${k === s.qi ? 'on' : k < s.qi ? 'done' : ''}">${k + 1}. ${escHtml(h.t.length > 22 ? h.t.slice(0, 21) + '…' : h.t)}</button>`).join('');
+    const on = hq.querySelector('.on'); if(on) try{ on.scrollIntoView({ block:'nearest', inline:'center' }); }catch(e){}
+  }
+  const nx = el.querySelector('.nx');
+  if(nx){ const n = s.queue[s.qi + 1]; nx.style.display = n ? '' : 'none'; if(n) nx.textContent = 'الترنيمة الجاية: ' + n.t + ' ‹'; }
   hyShowFit();
 }
 // biggest letters that still fit the screen
@@ -14590,8 +14956,13 @@ document.addEventListener('fullscreenchange', ()=>{ if(!document.fullscreenEleme
   let t = null;
   inp.addEventListener('input', ()=>{ clearTimeout(t); t = setTimeout(()=>{ hyQ = inp.value; hyShowAll = false; clr.style.display = hyQ ? '' : 'none'; if(HY) hyRenderList(document.getElementById('hyBody')); }, 160); });
   clr.addEventListener('click', ()=>{ inp.value = ''; hyQ = ''; clr.style.display = 'none'; if(HY) hyRenderList(document.getElementById('hyBody')); inp.focus(); });
-  document.getElementById('hyChips').addEventListener('click', e=>{ const b = e.target.closest('[data-hycat]'); if(!b) return; hyCat = b.dataset.hycat; hyShowAll = false; hyRenderChips(); hyRenderList(document.getElementById('hyBody')); });
-  document.getElementById('hyBody').addEventListener('click', e=>{ const r = e.target.closest('[data-hy]'); if(r) hyOpenHymn(+r.dataset.hy); });
+  document.getElementById('hyChips').addEventListener('click', e=>{ const b = e.target.closest('[data-hycat]'); if(!b) return; hyCat = b.dataset.hycat; hyShowAll = false; hyRenderChips(); if(HY) hyRenderList(document.getElementById('hyBody')); });
+  document.getElementById('hyTabs').addEventListener('click', e=>{ const b = e.target.closest('[data-hyview]'); if(!b) return; hyView = b.dataset.hyview; hyOpen = 0; renderHymns(); });
+  document.getElementById('hyBody').addEventListener('click', async e=>{
+    const pr = e.target.closest('[data-hypray]'); if(pr){ const h = hyGet(+pr.dataset.hypray); if(h) hyShowOpen([h]); return; }
+    if(hyView === 'sets' && !hyOpen && e.target.closest('button') && await hysSetsClick(e)) return;
+    const r = e.target.closest('[data-hy]'); if(r) hyOpenHymn(+r.dataset.hy);
+  });
 })();
 
 document.querySelectorAll('#panel-spirit [data-sp]').forEach(b=>b.addEventListener('click', ()=>{ spTab = b.dataset.sp; spEditNote = ''; spEditStory = ''; renderSpirit(); }));
