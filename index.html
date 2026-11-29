@@ -220,7 +220,7 @@ nav.tabs{border:1px solid rgba(201,162,39,.55) !important;padding:9px !important
   padding-bottom:8px;
 }
 label{font-size:.85rem;color:var(--ink-soft);font-weight:600;}
-input[type=text], input[type=date], input[type=password]{
+input[type=text], input[type=date], input[type=password], .join-card input[type=tel], .jr-card select{
   width:100%;
   padding:10px 12px;
   border:1px solid var(--line);
@@ -230,7 +230,7 @@ input[type=text], input[type=date], input[type=password]{
   background:var(--input);
   color:var(--ink);
 }
-input[type=text]:focus, input[type=date]:focus, input[type=password]:focus{outline:2px solid var(--gold);outline-offset:1px;}
+input[type=text]:focus, input[type=date]:focus, input[type=password]:focus, .join-card input[type=tel]:focus{outline:2px solid var(--gold);outline-offset:1px;}
 .birth-field{display:flex;gap:6px;direction:rtl;}
 .birth-field select{flex:1;min-width:0;padding:10px 6px;border:1px solid var(--line);border-radius:10px;font-family:'Cairo',sans-serif;font-size:16px;}
 .birth-field select.bf-y{flex:1.3;}
@@ -756,6 +756,9 @@ html[data-theme="dark"] #alertsOverlay .al-item.read.new{background:#1e3a22;}
 #newsOverlay .nw-choice button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 8px;font-family:inherit;font-size:.82rem;cursor:pointer;}
 #newsOverlay .nw-choice button[data-v="show"].on{background:#2e7d32;border-color:#2e7d32;color:#fff;}
 #newsOverlay .nw-choice button[data-v="hide"].on{background:#b3261e;border-color:#b3261e;color:#fff;}
+#alertsOverlay .al-item.join{border-inline-start-color:#C9A227;background:#fff8e6;}
+#alertsOverlay .al-join{margin-top:6px;padding:6px 12px;font-size:.82rem;border-radius:9px;}
+html[data-theme="dark"] #alertsOverlay .al-item.join{background:rgba(201,162,39,.12);}
 #alertsOverlay .al-txt{font-size:.86rem;white-space:pre-wrap;word-break:break-word;color:var(--ink);}
 #alertsOverlay .al-meta{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--muted);margin-top:4px;}
 #alertsOverlay .al-del{background:none;border:none;color:inherit;cursor:pointer;text-decoration:underline;font-size:.72rem;padding:0;}
@@ -991,6 +994,56 @@ html[data-theme="dark"] .chat-msg .rx button b,.chat-msg.mine .rx button b{color
 .login-card h1{font-family:'Amiri',serif;font-size:1.3rem;margin:6px 0 2px;color:var(--ink);}
 .login-card p{font-size:.85rem;color:var(--ink-soft);margin:0 0 16px;}
 .login-card input{margin-bottom:4px;}
+/* ---- registration by link (29-Nov-2026 B) ---- */
+.login-card.join-card{max-width:400px;text-align:start;padding:24px 20px;}
+.join-card h1,.join-card .jn-sub{text-align:center;}
+.join-card .jn-sub{font-size:.85rem;color:var(--ink-soft);margin:0 0 12px;}
+.join-card .jn-lbl{display:block;font-size:.8rem;font-weight:700;color:var(--ink-soft);margin:10px 0 4px;}
+.join-card .jn-lbl i{color:#b3261e;font-style:normal;}
+.join-card input,.join-card select{width:100%;box-sizing:border-box;}
+.join-card .jn-photo{display:flex;align-items:center;gap:12px;cursor:pointer;}
+.join-card .jn-av{width:72px;height:72px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--cream-dark);border:3px double #C9A227;overflow:hidden;}
+.join-card .jn-av img{width:100%;height:100%;object-fit:cover;}
+.join-card .birth-field{display:flex;gap:6px;}
+.join-card .birth-field select{flex:1;min-width:0;padding:9px 4px;}
+.join-card .jn-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.join-card .jn-chip{border:1px solid #C9A227;border-radius:999px;padding:5px 12px;font-size:.82rem;cursor:pointer;background:var(--card);color:var(--ink);user-select:none;}
+.join-card .jn-chip.on{background:var(--brand,#1d2b4f);border-color:var(--brand,#1d2b4f);color:#fff;}
+.join-card .jn-err{color:#b3261e;font-size:.84rem;min-height:1.2em;margin-top:8px;text-align:center;white-space:pre-line;}
+.join-card .jn-bad{outline:2px solid #e07a72;outline-offset:1px;border-radius:10px;}
+.join-card .jn-wait{text-align:center;font-size:54px;line-height:1;margin:10px 0 6px;animation:jnTurn 2.4s ease-in-out infinite;}
+@keyframes jnTurn{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+.join-card .jn-box{background:var(--cream-dark);border-radius:12px;padding:10px 14px;font-size:.86rem;line-height:1.9;margin-top:10px;}
+.join-card .jn-box b{color:var(--ink-soft);font-weight:400;}
+.join-card .jn-link{display:block;margin:14px auto 0;background:none;border:none;color:var(--ink-soft);text-decoration:underline;font-size:.8rem;cursor:pointer;font-family:inherit;}
+.join-card .jn-reason{background:#fdecea;color:#8c1d18;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.88rem;white-space:pre-wrap;}
+#joinPendingBox:empty{display:none;}
+#joinPendingBox{border:2px solid #C9A227;border-radius:12px;padding:8px 10px;margin-bottom:10px;background:#fff8e6;}
+html[data-theme="dark"] #joinPendingBox{background:rgba(201,162,39,.10);}
+#joinPendingBox .jp-h{font-weight:700;font-size:.86rem;margin-bottom:6px;}
+#joinPendingBox .jp-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line-soft);font-size:.86rem;}
+#joinPendingBox .jp-row:first-of-type{border-top:none;}
+#joinPendingBox .jp-row .jp-n{flex:1;min-width:0;}
+#joinPendingBox .jp-row small{display:block;color:var(--muted);font-size:.74rem;}
+#joinPendingBox .jp-row button{padding:6px 12px;font-size:.8rem;border-radius:9px;}
+.jr-wrap{position:fixed;inset:0;z-index:100010;background:rgba(27,42,74,.6);display:flex;align-items:center;justify-content:center;padding:12px;direction:rtl;}
+.jr-card{background:var(--card);border-radius:16px;max-width:440px;width:100%;max-height:94vh;overflow:auto;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);}
+.jr-card h2{margin:0 0 4px;font-family:'Amiri',serif;color:var(--ink);text-align:center;}
+.jr-card .jr-top{display:flex;gap:12px;align-items:center;margin:8px 0;}
+.jr-card .jr-top img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px double #C9A227;flex:none;}
+.jr-card .jr-kv{font-size:.88rem;line-height:1.9;}
+.jr-card .jr-kv b{color:var(--ink-soft);font-weight:400;}
+.jr-card .jr-lbl{display:block;font-size:.82rem;font-weight:700;margin:12px 0 6px;color:var(--ink);}
+.jr-card .jr-opt{display:flex;gap:8px;align-items:flex-start;font-size:.85rem;padding:6px 8px;border:1px solid var(--line-soft);border-radius:10px;margin-bottom:6px;cursor:pointer;}
+.jr-card .jr-opt input{margin-top:4px;flex:none;width:auto;}
+.jr-card .jr-opt.match{background:#fff8e6;border-color:#C9A227;}
+html[data-theme="dark"] .jr-card .jr-opt.match{background:rgba(201,162,39,.12);}
+.jr-card select{width:100%;}
+.jr-card .jr-hint{font-size:.76rem;color:var(--muted);margin-top:4px;}
+.jr-card .jr-btns{display:flex;gap:8px;margin-top:14px;}
+.jr-card .jr-btns button{flex:1;padding:11px;font-size:.95rem;border-radius:11px;}
+.jr-card .jr-ok{background:#2f6b3a !important;color:#fff !important;border-color:#2f6b3a !important;}
+.jr-card .jr-note{font-size:.85rem;margin-top:10px;min-height:1.2em;text-align:center;}
 .pw-toggle-btn{
   position:absolute;
   inset-inline-end:6px;
@@ -1284,6 +1337,7 @@ nav.tabs .tab-short{display:none;}
 [data-tab="reports"],[data-go="reports"]{--tc1:#8B93FF;--tc2:#4F46E5;}
 [data-tab="settings"],[data-go="settings"]{--tc1:#A3B1C6;--tc2:#5B6B84;}
 [data-tab="spirit"],[data-go="spirit"]{--tc1:#7DD3C0;--tc2:#0F766E;}
+[data-tab="hymns"],[data-go="hymns"]{--tc1:#F6C177;--tc2:#B45309;}
 [data-more]{--tc1:#A3B1C6;--tc2:#5B6B84;}
 :is(nav.tabs,.bottom-nav,.more-sheet) button .tab-ic{color:#fff;stroke-width:2;border-radius:30%;
   background:linear-gradient(140deg,var(--tc1,#A3B1C6),var(--tc2,#5B6B84));box-shadow:0 3px 8px -3px var(--tc2,#5B6B84),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .18s;}
@@ -1364,6 +1418,70 @@ html[data-theme="dark"] #backupReminderBanner{background:#3a1f22 !important;bord
   .user-row .role-tag,.user-row .chip{white-space:nowrap;display:inline-block;}
 }
 
+/* ---- hymns screen (ترانيم) ---- */
+.hy-sub{font-size:.82rem;color:var(--muted);margin:-4px 0 10px;}
+.hy-search{display:flex;gap:8px;align-items:center;border:1.5px solid var(--gold);border-radius:12px;background:var(--input);padding:2px 10px;}
+.hy-search input{flex:1;border:none !important;background:transparent !important;box-shadow:none !important;outline:none;padding:9px 2px !important;font-family:'Cairo',sans-serif;font-size:.95rem;color:var(--ink);min-width:0;}
+.hy-search .x{border:none;background:none;color:var(--faint);font-size:1.05rem;cursor:pointer;padding:4px;}
+.hy-chips{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;margin-top:10px;padding-bottom:4px;scrollbar-width:none;}
+.hy-chips::-webkit-scrollbar{display:none;}
+.hy-chips button{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-family:'Cairo',sans-serif;font-size:.8rem;color:var(--ink-soft);background:var(--card);cursor:pointer;flex:0 0 auto;}
+.hy-chips button.on{background:var(--ink);color:var(--card);border-color:var(--ink);}
+.hy-chips button small{opacity:.7;margin-inline-start:3px;}
+.hy-row{display:flex;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px dashed var(--line-soft);cursor:pointer;}
+.hy-row:last-child{border-bottom:none;}
+.hy-row:hover{background:var(--hi);}
+.hy-n{flex:0 0 34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f3dc8c,#C9A227);color:#3b2c06;font-family:'Cairo',sans-serif;font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center;}
+.hy-t{flex:1;min-width:0;}
+.hy-t b{display:block;font-family:'Cairo',sans-serif;font-size:.95rem;color:var(--ink);}
+.hy-t small{display:block;font-family:'Noto Naskh Arabic','Amiri',serif;font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hy-t mark,.hy-body mark{background:#fde9a6;color:inherit;border-radius:3px;padding:0 2px;}
+html[data-theme="dark"] .hy-t mark,html[data-theme="dark"] .hy-body mark{background:#5a4a14;}
+.hy-star{border:none;background:none;color:var(--faint);font-size:1.25rem;cursor:pointer;padding:2px 6px;line-height:1;}
+.hy-star.on{color:var(--gold);}
+.hy-sec{font-family:'Cairo',sans-serif;font-size:.8rem;color:var(--wine);font-weight:700;margin:6px 0 2px;}
+.hy-more{display:block;margin:10px auto 0;}
+.hy-head{display:flex;align-items:center;gap:10px;}
+.hy-head h2{margin:0 !important;flex:1;border:none !important;padding:0 !important;}
+.hy-back{border:none;background:none;font-family:'Cairo',sans-serif;font-size:.85rem;color:var(--muted);cursor:pointer;padding:0 0 8px;}
+.hy-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center;}
+.hy-bar button{padding:7px 9px;font-size:.8rem;white-space:nowrap;}
+.hy-bar button.primary{padding:8px 12px;}
+.hy-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);margin-top:6px;}
+.hy-fs{display:flex;gap:4px;}
+.hy-fs button{padding:4px 9px;min-width:34px;font-size:.8rem;}
+.hy-body{font-family:'Noto Naskh Arabic','Amiri',serif;font-size:calc(1.12rem * var(--hy-scale,1));line-height:2.05;color:var(--ink);}
+.hy-v{display:flex;gap:8px;margin:0 0 14px;}
+.hy-v .vn{font-family:'Cairo',sans-serif;color:var(--gold);font-weight:700;font-size:.8em;padding-top:.35em;min-width:1.1em;}
+.hy-q{border-inline-start:4px solid var(--gold);background:var(--hi);border-radius:10px;padding:4px 12px 6px;margin:0 0 14px;}
+.hy-q .ql{font-family:'Cairo',sans-serif;font-size:.7em;font-weight:700;color:#B0822C;}
+.hy-x{font-family:'Cairo',sans-serif;font-size:.68em;font-weight:700;color:var(--wine);background:var(--gold-soft);border-radius:6px;padding:0 6px;margin-inline-start:4px;white-space:nowrap;vertical-align:middle;}
+html[data-theme="dark"] .hy-x{color:var(--chip-ink);}
+html[data-theme="dark"] .hy-sec{color:var(--gold);}
+.hy-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.hy-nav button{font-size:.8rem;}
+.hy-note{font-size:.78rem;color:var(--muted);text-align:center;margin-top:8px;}
+/* prayer / projector mode */
+#hyShow{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 30%,#22325a 0%,#0d1529 72%);color:#fdf8ec;display:flex;flex-direction:column;font-family:'Cairo',sans-serif;user-select:none;-webkit-user-select:none;touch-action:pan-y;}
+#hyShow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 18px 6px;}
+#hyShow .top b{font-family:'Amiri',serif;font-size:clamp(18px,2.6vw,30px);color:#f3dc8c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#hyShow .top button,#hyShow .nb{background:rgba(255,255,255,.06);border:1px solid rgba(233,207,122,.45);color:#e9cf7a;border-radius:999px;font-family:'Cairo',sans-serif;cursor:pointer;}
+#hyShow .top button{padding:6px 14px;font-size:14px;white-space:nowrap;}
+#hyShow .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 5vw;overflow:hidden;min-height:0;}
+#hyShow .lbl{font-size:clamp(15px,2vw,24px);color:#C9A227;font-weight:700;margin-bottom:1.2vh;}
+#hyShow .txt{font-family:'Noto Naskh Arabic','Amiri',serif;font-weight:600;line-height:1.7;}
+#hyShow .txt .hy-x{font-size:.5em;color:#0d1529;background:#e9cf7a;padding:0 .5em;border-radius:.3em;}
+#hyShow .bot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 18px max(14px,env(safe-area-inset-bottom));}
+#hyShow .nb{width:54px;height:54px;font-size:26px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+#hyShow .nb:disabled{opacity:.25;}
+#hyShow .pos{font-size:15px;color:#9aa6c4;text-align:center;}
+#hyShow .dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:4px;}
+#hyShow .dots i{width:8px;height:8px;border-radius:50%;background:rgba(233,207,122,.3);}
+#hyShow .dots i.on{background:#e9cf7a;width:22px;border-radius:5px;}
+#hyShow.light{background:#fffdf6;color:#1B2A4A;}
+#hyShow.light .lbl{color:#9a7414;}
+#hyShow.light .top b{color:#7A2E2E;}
+
 /* ---- spiritual screen (readings / notebook / daily message) ---- */
 .sp-seg{display:flex;gap:6px;flex-wrap:wrap;}
 .sp-seg button{flex:1 1 0;min-width:96px;}
@@ -1419,7 +1537,8 @@ html[data-theme="dark"] #backupReminderBanner{background:#3a1f22 !important;bord
 /* ===== users list v2 (30-Oct B): compact cards, details open full width ===== */
 #usersCard h2{display:flex;align-items:center;gap:8px;}
 #usersCard h2 .uc-count{font-family:'Cairo',sans-serif;font-size:.78rem;font-weight:700;background:var(--gold-soft);color:var(--chip-ink);padding:2px 10px;border-radius:999px;}
-#usersCard .set-usertools{display:grid;grid-template-columns:auto auto 1fr;gap:8px;margin-bottom:12px;}
+#usersCard .set-usertools{display:grid;grid-template-columns:auto auto auto 1fr;gap:8px;margin-bottom:12px;}
+@media (max-width:560px){ #usersCard .set-usertools{grid-template-columns:1fr 1fr 1fr;} #usersCard .set-usertools input{grid-column:1 / -1;} #usersCard .set-usertools button{padding:8px 6px;font-size:.78rem;white-space:normal;} }
 #usersCard .set-usertools button{padding:8px 14px;font-size:.84rem;border-radius:10px;white-space:nowrap;}
 #usersCard .set-usertools input{min-width:0;padding:8px 12px;font-size:.88rem;}
 #usersList{display:flex;flex-direction:column;gap:6px;}
@@ -1890,6 +2009,7 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
 <nav class="tabs">
   <button data-tab="dashboard" class="active">لوحة المعلومات</button>
   <button data-tab="spirit">الغذاء اليومي والنوتة الروحية</button>
+  <button data-tab="hymns">الترانيم</button>
   <button data-tab="servants">الخدام</button>
   <button data-tab="attendance">تسجيل الحضور</button>
   <button data-tab="afeqad">الافتقاد</button>
@@ -1982,6 +2102,17 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
     </div>
   </div>
   <div id="spBody"></div>
+</section>
+
+<!-- HYMNS TAB: the hymn book «فلنسبح الرب» (hymns.json): search, sections, favourites, share, prayer mode -->
+<section class="panel" id="panel-hymns">
+  <div class="card" id="hyTop">
+    <h2 style="margin-top:0;">🎵 الترانيم</h2>
+    <div class="hy-sub" id="hySub"></div>
+    <div class="hy-search"><span aria-hidden="true">🔎</span><input id="hyQ" type="text" inputmode="search" enterkeyhint="search" placeholder="دوّر بالاسم أو بكلمة أو بالرقم…" autocomplete="off" aria-label="دوّر على ترنيمة"><button class="x" id="hyClear" type="button" style="display:none;" aria-label="امسح">✕</button></div>
+    <div class="hy-chips" id="hyChips"></div>
+  </div>
+  <div id="hyBody"></div>
 </section>
 
 <!-- SERVICE PROGRAM TAB -->
@@ -2319,10 +2450,12 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
     <div class="set-usertools">
       <button type="button" class="primary" id="newUserToggleBtn">＋ مستخدم جديد</button>
       <button type="button" class="ghost" id="deviceActBtn" title="كود يفتح البرنامج على موبايل جديد من غير باسورد الخدمة">📱 تفعيل جهاز جديد</button>
+      <button type="button" class="ghost" id="joinLinkBtn" title="لينك تبعته للخادم يسجّل بياناته ويختار كلمة السر، وانت توافق">🔗 لينك تسجيل</button>
       <input type="text" id="userSearch" placeholder="🔍 دوّر على اسم">
     </div>
+    <div id="joinPendingBox"></div>
     <div class="set-newuser" id="newUserForm" hidden>
-    <p style="font-size:.82rem;color:var(--ink-soft);margin-top:0;">إنت بس اللي تقدر تضيف مستخدمين وتديهم كلمة سر. محدش غيرك يقدر يسجّل نفسه.</p>
+    <p style="font-size:.82rem;color:var(--ink-soft);margin-top:0;">إنت بس اللي تقدر تضيف مستخدمين وتديهم كلمة سر. أو ابعت للخادم "🔗 لينك تسجيل" يسجّل نفسه، والطلب يجيلك توافق عليه.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
       <input type="text" id="newUserName" placeholder="اسم مستخدم جديد" style="flex:1;min-width:140px;">
       <div style="position:relative;flex:1;min-width:120px;">
@@ -2501,6 +2634,7 @@ document.addEventListener('DOMContentLoaded', function(){
     <div class="empty-note" id="loginNote" style="margin-top:10px;"></div>
     <div class="dev-credit"></div>
   </div>
+  <div class="login-card join-card" id="joinCard" style="display:none;"></div>
   <div class="login-card" id="loadErrorCard" style="display:none;">
     <img class="login-logo" src="" id="loadErrorLogoImg" alt="شعار الكنيسة">
     <h1>تعذّر تحميل البيانات</h1>
@@ -2958,16 +3092,35 @@ setInterval(()=>{ if(alertLsGet(ALERT_Q_KEY, []).length) flushAlerts(); }, 60000
     const actBtn = document.getElementById('gateActBtn');
     function showForm(){
       if(form.style.display === 'block') return;
-      sub.textContent = 'اكتب كود التفعيل اللي المدير بعتهولك';
+      sub.textContent = joinCode ? 'لحظة… بنفتح صفحة التسجيل' : 'اكتب كود التفعيل اللي المدير بعتهولك';
       actForm.style.display = 'block';
       if(actCode.value && !actRedeemTried){ actRedeemTried = true; redeemCode(); }
       else setTimeout(()=>actCode.focus(), 50);
     }
     let actRedeemTried = false;
-    // an activation link (…#act=CODE) fills the code in; the code is then removed from the address bar
-    if(/^#act=/.test(location.hash)){
-      actCode.value = decodeURIComponent(location.hash.slice(5));
+    // an activation link (…#act=CODE) fills the code in; the code is then removed from the address bar.
+    // A registration link (…#join=CODE) works the same way, and also opens the "سجّل بياناتك" screen.
+    let joinCode = '', joinConsumed = false;
+    if(/^#(act|join)=/.test(location.hash)){
+      if(/^#join=/.test(location.hash)) joinCode = decodeURIComponent(location.hash.slice(6));
+      actCode.value = decodeURIComponent(location.hash.replace(/^#(act|join)=/, ''));
       try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+    }
+    // remembered on this device until the new servant is approved and logs in
+    function markJoin(d){
+      try{
+        const cur = JSON.parse(localStorage.getItem('khodam_join') || 'null');
+        if(!cur) localStorage.setItem('khodam_join', JSON.stringify({ for: d.for || '', by: d.by || '', at: Date.now() }));
+      }catch(e){}
+    }
+    // a registration link opened on a device that is already signed in: use the code up here
+    async function consumeJoinSignedIn(){
+      try{
+        const ref = db.collection('pair').doc(await pairId(normCode(joinCode)));
+        const s = await ref.get();
+        if(s.exists && s.data().join && (s.data().exp || 0) > Date.now()){ markJoin(s.data()); ref.delete().catch(()=>{}); }
+        else window.__joinLinkBad = true;
+      }catch(e){ window.__joinLinkBad = true; }
     }
     document.getElementById('gateShowPwBtn').addEventListener('click', ()=>{
       actForm.style.display = 'none'; msg.textContent = '';
@@ -2978,9 +3131,9 @@ setInterval(()=>{ if(alertLsGet(ALERT_Q_KEY, []).length) flushAlerts(); }, 60000
     auth.onAuthStateChanged(user=>{
       if(user && !done){
         done = true;
-        gate.style.display = 'none';
-        resolve();
-        setTimeout(flushAlerts, 3000);
+        const go = ()=>{ gate.style.display = 'none'; resolve(); setTimeout(flushAlerts, 3000); };
+        if(joinCode && !joinConsumed){ joinConsumed = true; consumeJoinSignedIn().finally(go); }
+        else go();
       } else if(!user){
         const saved = getSavedPw();
         if(saved && !triedSaved){
@@ -3027,13 +3180,16 @@ setInterval(()=>{ if(alertLsGet(ALERT_Q_KEY, []).length) flushAlerts(); }, 60000
       if(code.length !== CODE_LEN){ msg.textContent = 'الكود لازم يبقى ١٠ حروف وأرقام زي ما المدير بعته.'; return; }
       if(!(window.crypto && crypto.subtle)){ msg.textContent = 'افتح البرنامج من اللينك الأصلي (https) عشان التفعيل يشتغل.'; return; }
       actBtn.disabled = true; actBtn.textContent = 'لحظة...'; msg.textContent = '';
+      const badMsg = joinCode ? 'لينك التسجيل ده خلص وقته أو اتستخدم قبل كده. اطلب من المدير لينك جديد.' : 'الكود ده غلط أو وقته خلص (بيشتغل ١٠ دقايق ومرة واحدة بس). اطلب من المدير كود جديد.';
       try{
         const id = await pairId(code);
         let snap = null;
         try{ snap = await db.collection('pair').doc(id).get(); }
         catch(e){ if(!(e && e.code === 'permission-denied')) throw e; }   // a wrong or expired code isn't readable at all
-        if(!snap || !snap.exists){ msg.textContent = 'الكود ده غلط أو وقته خلص (بيشتغل ١٠ دقايق ومرة واحدة بس). اطلب من المدير كود جديد.'; reportProblem('gate', 'كتب كود تفعيل غلط أو وقته خلص.'); return; }
+        if(!snap || !snap.exists){ msg.textContent = badMsg; reportProblem('gate', joinCode ? 'فتح لينك تسجيل خلص وقته أو اتستخدم قبل كده.' : 'كتب كود تفعيل غلط أو وقته خلص.'); sub.textContent = joinCode ? 'لينك التسجيل مش شغال' : sub.textContent; return; }
         const svcPw = await pairDecrypt(code, snap.data());
+        joinConsumed = true;
+        if(snap.data().join) markJoin(snap.data());
         await auth.signInWithEmailAndPassword(SERVICE_EMAIL, svcPw);
         setSavedPw(svcPw);
         db.collection('pair').doc(id).delete().catch(()=>{});   // one use only
@@ -3041,7 +3197,7 @@ setInterval(()=>{ if(alertLsGet(ALERT_Q_KEY, []).length) flushAlerts(); }, 60000
         const c = err && err.code || '';
         if(c.includes('network') || c === 'unavailable') msg.textContent = 'مفيش إنترنت، اتأكد من الاتصال';
         else if(c.includes('wrong-password') || c.includes('invalid-credential') || c.includes('invalid-login')) msg.textContent = 'باسورد الخدمة اتغيّر بعد ما الكود اتعمل. اطلب من المدير كود جديد.';
-        else msg.textContent = 'الكود ده غلط أو وقته خلص. اطلب من المدير كود جديد.';
+        else msg.textContent = joinCode ? badMsg : 'الكود ده غلط أو وقته خلص. اطلب من المدير كود جديد.';
         if(!(c.includes('network') || c === 'unavailable')) reportProblem('gate', 'كود تفعيل الجهاز ما اشتغلش معاه (' + (c || 'غلط أو خلص') + ').');
       }finally{
         actBtn.disabled = false; actBtn.textContent = 'تفعيل الجهاز';
@@ -3135,7 +3291,8 @@ setInterval(()=>{ if(alertLsGet(ALERT_Q_KEY, []).length) flushAlerts(); }, 60000
     // used by the admin's "تفعيل جهاز جديد" window
     window.serviceActivation = {
       hasSavedPw: ()=>!!getSavedPw(),
-      async create(by, typedPw){
+      // opt: { ms, join:true, forName } makes a registration link that works longer (ms) instead of 10 minutes
+      async create(by, typedPw, opt){
         if(typedPw){ await auth.signInWithEmailAndPassword(SERVICE_EMAIL, typedPw); setSavedPw(typedPw); }   // checks it's right
         const svcPw = getSavedPw();
         if(!svcPw) throw Object.assign(new Error('no saved service password'), { code:'no-saved-pw' });
@@ -3143,8 +3300,9 @@ setInterval(()=>{ if(alertLsGet(ALERT_Q_KEY, []).length) flushAlerts(); }, 60000
         const code = Array.from(crypto.getRandomValues(new Uint8Array(CODE_LEN)), b=>CODE_ABC[b % CODE_ABC.length]).join('');
         const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
         const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, await pairKey(code, salt), enc.encode(svcPw));
-        const id = await pairId(code), exp = Date.now() + PAIR_MS;
-        await db.collection('pair').doc(id).set({ c: b64(ct), iv: b64(iv), s: b64(salt), exp, by: by || '', at: Date.now() });
+        const id = await pairId(code), exp = Date.now() + ((opt && opt.ms) || PAIR_MS);
+        await db.collection('pair').doc(id).set(Object.assign({ c: b64(ct), iv: b64(iv), s: b64(salt), exp, by: by || '', at: Date.now() },
+          opt && opt.join ? { join: true, for: opt.forName || '' } : {}));
         return { code, id, exp };
       },
       cancel: id=> db.collection('pair').doc(id).delete(),
@@ -3819,7 +3977,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '21-Nov-2026 A';
+const APP_VERSION = '29-Nov-2026 B';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -4051,6 +4209,7 @@ document.querySelectorAll('nav.tabs button').forEach(btn=>{
     if(btn.dataset.tab === 'program') renderProgramPanel();
     if(btn.dataset.tab === 'tenmin') renderTenMinPanel();
     if(btn.dataset.tab === 'spirit') renderSpirit();
+    if(btn.dataset.tab === 'hymns') renderHymns();
     if(btn.dataset.tab === 'settings' && isSupervisorOrAdmin()){ if(isAdmin()) loadAuditLog(); if(!settingsWideMq.matches) settingsSection = ''; loadMsgTemplates().then(()=>{ if(settingsSection === 'msgs' || (!settingsSection && settingsWideMq.matches && !isAdmin())) renderMsgsCard(); }); renderSettingsHub(); }
   });
 });
@@ -4165,10 +4324,12 @@ const MSG_DEFS = [
     help:'{ك} بتبقى "كِ" لو المتكلمة ست و"ك" لو راجل. {العنوان} بتطلع " بعنوان «...»" لو فيه عنوان، وفاضية لو مفيش.',
     def:'سلام ونعمة يا {الاسم} 🌿\nيسعدنا ونتشرف نفكّر حضرتك بميعاد {المناسبة} معانا في {الاجتماع}، يوم {اليوم} {التاريخ}{العنوان}.\nوجود حضرتك وسطنا بركة كبيرة، ومنتظرين{ك} بكل محبة وشوق.\nربنا يبارك خدمت{ك} ويعوّض تعب محبت{ك} 🙏' },
   { k:'activation', t:'🔑 كود تفعيل الموبايل', where:'تفعيل جهاز جديد (إرسال الكود على واتساب)', vars:['الكود','اللينك'],
-    def:'كود تفعيل برنامج الخدمة على موبايلك: {الكود}\nافتح البرنامج واكتبه، أو دوس على اللينك:\n{اللينك}\n(الكود بيشتغل ١٠ دقايق ومرة واحدة بس)' }
+    def:'كود تفعيل برنامج الخدمة على موبايلك: {الكود}\nافتح البرنامج واكتبه، أو دوس على اللينك:\n{اللينك}\n(الكود بيشتغل ١٠ دقايق ومرة واحدة بس)' },
+  { k:'join', t:'🔗 لينك تسجيل خادم جديد', where:'لينك التسجيل من المستخدمين (إرسال اللينك على واتساب)', vars:['الاسم','اللينك','المدة'],
+    def:'أهلاً {الاسم} 🙏\nده لينك تسجيلك في برنامج الخدمة:\n{اللينك}\nافتحه من موبايلك، سجّل بياناتك واختار كلمة السر، وأول ما أوافق هتدخل على طول.\n(اللينك بيشتغل {المدة} ومرة واحدة بس)' }
 ];
 // sample values for the preview under each message
-const MSG_SAMPLE = { 'الاسم':'مينا', 'المناسبة':'كلمتك', 'الاجتماع':'اجتماع الجمعة', 'اليوم':'الجمعة', 'التاريخ':'7 نوفمبر', 'العنوان':' بعنوان «المحبة»', 'ك':'ك', 'الكود':'12345-67890', 'اللينك':'https://khedma.pinshti.com/' };
+const MSG_SAMPLE = { 'الاسم':'مينا', 'المناسبة':'كلمتك', 'الاجتماع':'اجتماع الجمعة', 'اليوم':'الجمعة', 'التاريخ':'7 نوفمبر', 'العنوان':' بعنوان «المحبة»', 'ك':'ك', 'الكود':'12345-67890', 'اللينك':'https://khedma.pinshti.com/', 'المدة':'٣ أيام' };
 let MSG_CUSTOM = {};   // { key: text, _by, _at }
 function msgRaw(k){
   const d = MSG_DEFS.find(x=>x.k === k);
@@ -7117,6 +7278,7 @@ function showLoginOverlay(prefillName){
   document.getElementById('userBox').style.display = 'none';
   document.getElementById('loadErrorCard').style.display = 'none';
   document.getElementById('loginFormCard').style.display = 'block';
+  { const jc = document.getElementById('joinCard'); if(jc) jc.style.display = 'none'; }
   const nameInput = document.getElementById('loginNameInput');
   const passInput = document.getElementById('loginPasswordInput');
   nameInput.value = prefillName || '';
@@ -7128,7 +7290,7 @@ function showLoginOverlay(prefillName){
     : 'اكتب اسمك وكلمة السر اللي اداهالك المدير';
   document.getElementById('setupKeyWrap').style.display = isSetup ? 'block' : 'none';
   document.getElementById('setupKeyInput').value = '';
-  document.getElementById('loginNote').textContent = isSetup ? '' : 'لو معندكش حساب، كلّم المدير عشان يضيفلك واحد.';
+  document.getElementById('loginNote').textContent = isSetup ? '' : 'لو معندكش حساب، اطلب من المدير لينك تسجيل.';
   refreshFaceLoginButton();
   if(!getFaceKey()) setTimeout(()=>nameInput.focus(), 50);
 }
@@ -7852,7 +8014,7 @@ function applyTabGating(){
   let activeHidden = false;
   document.querySelectorAll('nav.tabs button').forEach(btn=>{
     const permKey = tabMap[btn.dataset.tab];
-    if(btn.dataset.tab === 'spirit'){ btn.style.display = ''; return; } // everyone
+    if(btn.dataset.tab === 'spirit' || btn.dataset.tab === 'hymns'){ btn.style.display = ''; return; } // everyone
     if(!permKey){ // settings: admin (supervisors see only the ready-made messages there)
       btn.style.display = isSupervisorOrAdmin() ? '' : 'none';
       if(!isSupervisorOrAdmin() && btn.classList.contains('active')) activeHidden = true;
@@ -7866,7 +8028,7 @@ function applyTabGating(){
   // someone without the dashboard (e.g. "برنامج الخدمة بس") lands on their first real screen, not settings
   setTimeout(buildBottomNav, 0);
   if(activeHidden || (activeBtn && activeBtn.dataset.tab === 'settings' && !can('tabDashboard'))){
-    const firstVisible = Array.from(document.querySelectorAll('nav.tabs button')).find(b=>b.style.display !== 'none' && b.dataset.tab !== 'settings' && b.dataset.tab !== 'spirit')
+    const firstVisible = Array.from(document.querySelectorAll('nav.tabs button')).find(b=>b.style.display !== 'none' && b.dataset.tab !== 'settings' && b.dataset.tab !== 'spirit' && b.dataset.tab !== 'hymns')
       || Array.from(document.querySelectorAll('nav.tabs button')).find(b=>b.style.display !== 'none' && b.dataset.tab !== 'settings')
       || Array.from(document.querySelectorAll('nav.tabs button')).find(b=>b.style.display !== 'none');
     if(firstVisible) firstVisible.click();
@@ -7980,6 +8142,7 @@ document.getElementById('newUserToggleBtn').addEventListener('click', ()=>{
 });
 
 function renderUsersList(){
+  try{ renderJoinPending(); }catch(e){}
   const list = document.getElementById('usersList');
   document.getElementById('userCount').textContent = USERS.length;
   list.innerHTML = usersByRole().map(u=>`
@@ -8237,6 +8400,457 @@ function openDeviceActivation(){
   });
 }
 document.getElementById('deviceActBtn').addEventListener('click', openDeviceActivation);
+
+/* ---------- REGISTRATION BY LINK (29-Nov-2026 B) ----------
+   The admin makes a link (…#join=CODE, one use, 1/3/7 days). It activates the new phone like the
+   device code does, then opens "سجّل بياناتك": photo, 3-part name, phone, birth date, meetings and a
+   password, all required. The password is hashed on the phone, so the admin never sees it. The
+   request waits in shared kv khodam_join_requests and rings the admin's 🔔; when the admin approves
+   it becomes a normal account (and a servant in the list) and the phone logs in by itself. */
+const JOIN_LS = 'khodam_join', JOIN_KEY = 'khodam_join_requests';
+const JOIN_DAYS = [ { d:1, t:'يوم' }, { d:3, t:'٣ أيام' }, { d:7, t:'أسبوع' } ];
+function joinState(){ try{ return JSON.parse(localStorage.getItem(JOIN_LS) || 'null'); }catch(e){ return null; } }
+function setJoinState(v){ try{ if(v) localStorage.setItem(JOIN_LS, JSON.stringify(v)); else localStorage.removeItem(JOIN_LS); }catch(e){} }
+async function joinLoad(){
+  try{ const r = await window.storage.get(JOIN_KEY, true); return (r && r.value && JSON.parse(r.value)) || []; }
+  catch(e){ if(e && (e.notFound || /not found/.test(e.message || ''))) return []; throw e; }
+}
+async function joinUpdate(fn){
+  if(!window.storage.setIfRev){
+    const list = await joinLoad(); const out = fn(list) || list;
+    await window.storage.set(JOIN_KEY, JSON.stringify(out), true); return out;
+  }
+  for(let a=0; a<6; a++){
+    const r = await window.storage.getWithRev(JOIN_KEY);
+    const list = r.exists && r.value ? (JSON.parse(r.value) || []) : [];
+    const out = fn(list) || list;
+    const res = await window.storage.setIfRev(JOIN_KEY, JSON.stringify(out), r.rev || 0);
+    if(res.ok) return out;
+    await new Promise(x=>setTimeout(x, 200 + Math.random()*300));
+  }
+  throw new Error('join list busy');
+}
+const joinNorm = t => String(t||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+const joinWhen = at => new Date(at).toLocaleString('ar-EG-u-nu-latn', { weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit' });
+
+/* ---- admin: make the link ---- */
+function openJoinLink(){
+  if(!isAdmin() || !window.serviceActivation) return;
+  document.getElementById('actModal')?.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'actModal';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(27,42,74,.6);display:flex;align-items:center;justify-content:center;padding:12px;direction:rtl;';
+  wrap.innerHTML = `
+    <div style="background:var(--card);border-radius:16px;max-width:420px;width:100%;max-height:94vh;overflow:auto;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center;">
+      <h2 style="margin:0 0 6px;font-family:'Amiri',serif;color:var(--ink);">🔗 لينك تسجيل خادم جديد</h2>
+      <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 12px;">ابعت اللينك للخادم، يسجّل بياناته ويختار كلمة السر بنفسه، والطلب يجيلك في 🔔 توافق عليه. اللينك بيفعّل الموبايل كمان، فمش محتاج كود تفعيل لوحده.</p>
+      <div class="act-pw" style="display:${window.serviceActivation.hasSavedPw() ? 'none' : 'block'};">
+        <p style="font-size:.8rem;color:var(--wine);margin:0 0 6px;">الجهاز ده مش حافظ باسورد الخدمة. اكتبه مرة واحدة هنا:</p>
+        <input type="password" class="act-pw-in" placeholder="باسورد الخدمة" style="margin-bottom:8px;">
+      </div>
+      <label style="display:block;text-align:start;font-size:.82rem;font-weight:700;margin-bottom:4px;">اسم الخادم (اختياري، عشان تعرف اللينك ده لمين)</label>
+      <input type="text" class="jl-name" placeholder="مثلاً: مينا جرجس" style="width:100%;box-sizing:border-box;margin-bottom:10px;">
+      <label style="display:block;text-align:start;font-size:.82rem;font-weight:700;margin-bottom:4px;">اللينك شغال لمدة</label>
+      <div class="jl-days" style="display:flex;gap:6px;margin-bottom:10px;">${JOIN_DAYS.map(x=>`<button type="button" class="${x.d === 3 ? 'primary' : 'ghost'}" data-d="${x.d}" style="flex:1;padding:8px;">${x.t}</button>`).join('')}</div>
+      <button class="primary act-make" style="width:100%;">اعمل اللينك</button>
+      <div class="act-out" style="display:none;">
+        <div class="act-code jl-link" dir="ltr" style="font-size:.9rem;font-weight:700;color:var(--ink);background:var(--cream-dark,#efe6d0);border-radius:12px;padding:10px 8px;margin:10px 0 4px;user-select:all;word-break:break-all;"></div>
+        <div class="act-left" style="font-size:.8rem;color:var(--muted);margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <a class="primary act-wa" target="_blank" rel="noopener" style="text-decoration:none;padding:9px 14px;border-radius:10px;">💬 ابعته واتساب</a>
+          <button class="ghost act-copy">📋 نسخ</button>
+          <button class="ghost danger act-cancel">إلغاء اللينك</button>
+        </div>
+      </div>
+      <div class="act-note" style="font-size:.85rem;margin-top:10px;min-height:1.2em;"></div>
+      <button class="ghost act-close" style="margin-top:8px;">إغلاق</button>
+    </div>`;
+  document.body.appendChild(wrap);
+  const $ = s=>wrap.querySelector(s);
+  let days = 3, current = null, timer = null;
+  const close = ()=>{ clearInterval(timer); wrap.remove(); };
+  wrap.addEventListener('click', e=>{ if(e.target === wrap) close(); });
+  $('.act-close').addEventListener('click', close);
+  $('.jl-days').addEventListener('click', e=>{
+    const b = e.target.closest('button[data-d]'); if(!b) return;
+    days = +b.dataset.d;
+    $('.jl-days').querySelectorAll('button').forEach(x=>{ x.className = x === b ? 'primary' : 'ghost'; });
+  });
+  $('.act-make').addEventListener('click', async ()=>{
+    const btn = $('.act-make'), note = $('.act-note');
+    const typed = $('.act-pw').style.display !== 'none' ? $('.act-pw-in').value : '';
+    if($('.act-pw').style.display !== 'none' && !typed){ note.textContent = 'اكتب باسورد الخدمة الأول.'; return; }
+    const forName = $('.jl-name').value.trim();
+    btn.disabled = true; btn.textContent = 'لحظة…'; note.textContent = ''; note.style.color = '';
+    try{
+      if(current) window.serviceActivation.cancel(current.id).catch(()=>{});
+      current = await window.serviceActivation.create(currentUser ? currentUser.name : '', typed, { ms: days * 86400000, join: true, forName });
+      $('.act-pw').style.display = 'none';
+      const link = location.origin + location.pathname + '#join=' + current.code;
+      $('.jl-link').textContent = link; $('.jl-link').style.opacity = '';
+      const dt = (JOIN_DAYS.find(x=>x.d === days) || {}).t || '';
+      const text = msgText('join', { 'الاسم': forName ? forName.split(/\s+/)[0] : 'بيك', 'اللينك': link, 'المدة': dt });
+      $('.act-wa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+      $('.act-copy').onclick = ()=>{ try{ navigator.clipboard.writeText(text); note.style.color = ''; note.textContent = 'اتنسخ ✓'; }catch(e){} };
+      $('.act-out').style.display = 'block';
+      btn.textContent = 'لينك جديد';
+      $('.act-left').textContent = 'مرة واحدة بس · شغال لحد ' + joinWhen(current.exp);
+      auditPush({ area:'المستخدمين', action:'لينك تسجيل', target: forName || 'خادم جديد', changes:[{ f:'صالح لحد', to: joinWhen(current.exp) }] });
+      clearInterval(timer);
+      timer = setInterval(async ()=>{
+        try{ if(current && await window.serviceActivation.used(current.id)){ clearInterval(timer); $('.jl-link').style.opacity = '.4'; $('.act-left').textContent = ''; note.style.color = '#2f6b3a'; note.textContent = '✓ الخادم فتح اللينك. أول ما يبعت بياناته هيجيلك طلب في 🔔.'; } }catch(e){}
+      }, 5000);
+    }catch(err){
+      console.error('join link failed', err);
+      const c = err && err.code || '';
+      note.style.color = 'var(--wine)';
+      note.textContent = (c.includes('wrong-password') || c.includes('invalid-credential') || c.includes('invalid-login')) ? 'باسورد الخدمة غلط.'
+        : c === 'no-saved-pw' ? 'اكتب باسورد الخدمة مرة واحدة.'
+        : 'مقدرناش نعمل اللينك. اتأكد من النت وجرّب تاني.';
+      if(c === 'no-saved-pw') $('.act-pw').style.display = 'block';
+    }finally{ btn.disabled = false; if(btn.textContent === 'لحظة…') btn.textContent = 'اعمل اللينك'; }
+  });
+  $('.act-cancel').addEventListener('click', async ()=>{
+    if(!current) return;
+    try{ await window.serviceActivation.cancel(current.id); }catch(e){}
+    clearInterval(timer); current = null;
+    $('.act-out').style.display = 'none'; $('.act-make').textContent = 'اعمل اللينك';
+    $('.act-note').style.color = ''; $('.act-note').textContent = 'اللينك اتلغى ومبقاش يفتح.';
+  });
+}
+document.getElementById('joinLinkBtn').addEventListener('click', openJoinLink);
+
+/* ---- new servant's phone: form → waiting → logged in ---- */
+let joinEditing = false, joinUnwatch = null, joinPoll = null, joinPhoto = '', joinBusy = false;
+function joinStopWatch(){ try{ if(joinUnwatch) joinUnwatch(); }catch(e){} joinUnwatch = null; clearInterval(joinPoll); joinPoll = null; }
+function joinStartWatch(){
+  if(joinUnwatch || joinPoll) return;
+  const refresh = ()=>{ if(!joinEditing && joinState()) showJoinScreen(true); };
+  try{ if(window.storage.watch) joinUnwatch = window.storage.watch(JOIN_KEY, refresh); }catch(e){}
+  joinPoll = setInterval(refresh, 30000);
+}
+async function showJoinScreen(quiet){
+  const st = joinState();
+  if(!st){ joinStopWatch(); return; }
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.getElementById('loginFormCard').style.display = 'none';
+  document.getElementById('loadErrorCard').style.display = 'none';
+  const card = document.getElementById('joinCard');
+  card.style.display = 'block';
+  let req = null;
+  if(st.reqId){ try{ req = (await joinLoad()).find(r=>r.id === st.reqId) || null; }catch(e){ if(quiet) return; } }
+  if(req && req.status === 'approved'){ if(await joinFinish(req)) return; }
+  if(joinEditing && quiet) return;
+  if(req && !joinEditing && req.status === 'pending') renderJoinWaiting(req);
+  else if(req && !joinEditing && req.status === 'rejected') renderJoinRejected(req);
+  else if(!joinEditing || !card.querySelector('.jn-form')) renderJoinForm(req, st.reqId && !req ? 'الطلب القديم مش موجود، ابعته تاني.' : '');
+  joinStartWatch();
+}
+async function joinFinish(req){
+  try{ await loadUsers(); }catch(e){}
+  const user = USERS.find(u=>u.joinId === req.id) || USERS.find(u=>u.name.trim() === req.name.trim());
+  if(!user) return false;
+  joinStopWatch(); setJoinState(null); joinEditing = false;
+  document.getElementById('joinCard').style.display = 'none';
+  document.getElementById('loginFormCard').style.display = 'block';
+  await finishLogin(user);
+  maybeOfferFaceLogin();
+  return true;
+}
+const JOIN_TOP = `<img class="login-logo" src="" alt="شعار الكنيسة">
+  <div class="app-brand brand-center"><span class="cop" lang="cop" role="img" aria-label="Ϣⲙϣⲉ"><i aria-hidden="true">Ϣ</i><i aria-hidden="true">ⲙ</i><i aria-hidden="true">ϣ</i><i aria-hidden="true">ⲉ</i></span><span class="mean">الخدمة والعبادة</span></div>`;
+function joinFillLogo(card){ const src = document.getElementById('loginLogoImg').src; const im = card.querySelector('.login-logo'); if(im){ if(src && !/\/$/.test(src)) im.src = src; else im.style.display = 'none'; } }
+function joinHaveAccountBtn(card){
+  card.querySelector('.jn-have').addEventListener('click', ()=>{
+    const st = joinState();
+    if(st && st.reqId && !confirm('لو دخلت بحساب تاني، الموبايل ده مش هيتابع طلب التسجيل بتاعك. تكمّل؟')) return;
+    joinStopWatch(); setJoinState(null); joinEditing = false;
+    showLoginOverlay();
+  });
+}
+function renderJoinForm(req, note){
+  const card = document.getElementById('joinCard');
+  const st = joinState() || {};
+  joinPhoto = req && req.photo || joinPhoto || '';
+  const serves = req && req.serves || [];
+  const served = GROUPS.filter(g=>g.id !== SERVANTS_GID);
+  card.innerHTML = JOIN_TOP + `
+    <h1>أهلاً بيك في خدمتنا 🙏</h1>
+    <p class="jn-sub">سجّل بياناتك واختار كلمة سر، والمدير هيوافق على دخولك. <b>كل الخانات لازم تتملى.</b></p>
+    <div class="jn-form">
+      <span class="jn-lbl">صورتك <i>*</i></span>
+      <label class="jn-photo" for="jnPhotoIn"><span class="jn-av" id="jnAv">${joinPhoto ? `<img src="${escHtml(joinPhoto)}" alt="">` : '📷'}</span>
+        <span style="font-size:.85rem;">دوس عشان تختار صورة<br><small style="color:var(--muted);">صورة واضحة لوشّك</small></span></label>
+      <input type="file" id="jnPhotoIn" accept="image/*" style="display:none;">
+      <label class="jn-lbl" for="jnName">الاسم الثلاثي <i>*</i></label>
+      <input type="text" id="jnName" autocomplete="name" placeholder="مثلاً: مينا جرجس عزيز" value="${escHtml(req ? req.name : (st.for || ''))}">
+      <label class="jn-lbl" for="jnPhone">رقم الموبايل (اللي عليه واتساب) <i>*</i></label>
+      <input type="tel" id="jnPhone" inputmode="tel" dir="ltr" style="text-align:right;" placeholder="01xxxxxxxxx" value="${escHtml(req ? req.phone : '')}">
+      <span class="jn-lbl">تاريخ الميلاد (اليوم والشهر والسنة) <i>*</i></span>
+      <div id="jnBirth">${birthFieldHtml('', req ? req.birthDate : '')}</div>
+      <span class="jn-lbl">بتخدم في <i>*</i></span>
+      <div class="jn-chips" id="jnServes">${served.map(g=>`<span class="jn-chip${serves.includes(g.id) ? ' on' : ''}" data-g="${g.id}" role="checkbox" tabindex="0">${escHtml(g.name)}</span>`).join('')}</div>
+      <label class="jn-lbl" for="jnPw">كلمة السر (٤ حروف أو أرقام على الأقل) <i>*</i></label>
+      <div style="position:relative;"><input type="password" id="jnPw" autocomplete="new-password" placeholder="كلمة السر" style="padding-inline-end:42px;"><button type="button" class="pw-toggle-btn" id="jnPwEye" aria-label="إظهار كلمة السر">👁️</button></div>
+      <input type="password" id="jnPw2" autocomplete="new-password" placeholder="اكتبها تاني للتأكيد" style="margin-top:6px;">
+      <button class="primary" id="jnSend" style="width:100%;margin-top:14px;">${req ? 'ابعت الطلب تاني للمدير' : 'ابعت الطلب للمدير'}</button>
+      <div class="jn-err" id="jnErr">${escHtml(note || '')}</div>
+    </div>
+    <button type="button" class="jn-link jn-have">عندي حساب بالفعل، عاوز أدخل</button>
+    <div class="dev-credit"></div>`;
+  joinFillLogo(card);
+  const yearSel = card.querySelector('.bf-y'); if(yearSel && yearSel.options[0]) yearSel.options[0].textContent = 'السنة';
+  card.querySelector('#jnServes').addEventListener('click', e=>{ const c = e.target.closest('.jn-chip'); if(c){ c.classList.toggle('on'); joinEditing = true; } });
+  card.querySelector('#jnServes').addEventListener('keydown', e=>{ const c = e.target.closest('.jn-chip'); if(c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); c.classList.toggle('on'); } });
+  card.querySelector('.jn-form').addEventListener('input', ()=>{ joinEditing = true; });
+  card.querySelector('.jn-form').addEventListener('change', ()=>{ joinEditing = true; });
+  card.querySelector('#jnPwEye').addEventListener('click', ()=>{
+    const a = card.querySelector('#jnPw'), b = card.querySelector('#jnPw2'), show = a.type === 'password';
+    a.type = b.type = show ? 'text' : 'password'; card.querySelector('#jnPwEye').textContent = show ? '🙈' : '👁️';
+  });
+  card.querySelector('#jnPhotoIn').addEventListener('change', e=>{
+    const file = e.target.files[0]; e.target.value = '';
+    if(!file) return;
+    joinEditing = true;
+    resizeImageFile(file, 120, dataUrl=>{
+      joinPhoto = dataUrl;
+      card.querySelector('#jnAv').innerHTML = `<img src="${escHtml(dataUrl)}" alt="">`;
+      card.querySelector('#jnAv').classList.remove('jn-bad');
+    }, 'image/jpeg', 0.72, true);
+  });
+  card.querySelector('#jnSend').addEventListener('click', ()=>submitJoin(req));
+  joinHaveAccountBtn(card);
+}
+async function submitJoin(prev){
+  if(joinBusy) return;
+  const card = document.getElementById('joinCard'), $ = s=>card.querySelector(s);
+  const err = $('#jnErr');
+  card.querySelectorAll('.jn-bad').forEach(x=>x.classList.remove('jn-bad'));
+  const bad = (el, text)=>{ if(el){ el.classList.add('jn-bad'); try{ el.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){} } err.textContent = text; };
+  const name = $('#jnName').value.replace(/\s+/g,' ').trim();
+  const phone = toLatinDigits($('#jnPhone').value).replace(/[^\d+]/g,'');
+  const bf = $('#jnBirth .birth-field');
+  const d = +bf.querySelector('.bf-d').value, m = +bf.querySelector('.bf-m').value, y = +bf.querySelector('.bf-y').value;
+  const serves = Array.from(card.querySelectorAll('#jnServes .jn-chip.on')).map(c=>c.dataset.g);
+  const pw = $('#jnPw').value, pw2 = $('#jnPw2').value;
+  if(!joinPhoto) return bad($('#jnAv'), 'لازم تحط صورتك.');
+  if(name.split(' ').filter(w=>w.length >= 2).length < 3) return bad($('#jnName'), 'اكتب اسمك ثلاثي (اسمك واسم والدك وجدك).');
+  const egy = /^01[0125]\d{8}$/.test(phone), intl = /^(\+|00)\d{9,14}$/.test(phone);
+  if(!egy && !intl) return bad($('#jnPhone'), 'اكتب رقم موبايل صحيح: ١١ رقم ويبدأ بـ 01 (أو رقم دولي يبدأ بـ +).');
+  if(!d || !m || !y) return bad(bf, 'اختار يوم وشهر وسنة ميلادك.');
+  if(d > daysInMonth(m, y)) return bad(bf, `شهر ${BF_MONTHS[m-1]} مفيهوش يوم ${d}.`);
+  if(!serves.length) return bad($('#jnServes'), 'اختار الاجتماع اللي بتخدم فيه.');
+  if(pw.length < 4) return bad($('#jnPw'), 'كلمة السر لازم تبقى ٤ حروف أو أرقام على الأقل.');
+  if(pw !== pw2) return bad($('#jnPw2'), 'كلمة السر والتأكيد مش زي بعض.');
+  if(!canHash()) return bad(null, 'المتصفح ده مش قادر يحفظ كلمة السر بأمان. افتح اللينك من كروم أو سفاري.');
+  const btn = $('#jnSend');
+  joinBusy = true; btn.disabled = true; btn.textContent = 'لحظة…'; err.textContent = '';
+  try{
+    try{ await loadUsers(); }catch(e){}
+    if(USERS.some(u=>joinNorm(u.name) === joinNorm(name))){ bad($('#jnName'), 'في حساب بالاسم ده بالفعل. لو ده حسابك دوس "عندي حساب بالفعل" تحت، ولو لأ كلّم المدير.'); return; }
+    const st = joinState() || {};
+    const id = st.reqId || ('j_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7));
+    const all = await joinLoad();
+    if(all.some(r=>r.id !== id && r.status === 'pending' && joinNorm(r.name) === joinNorm(name))){ bad($('#jnName'), 'في طلب تسجيل تاني بالاسم ده مستني المدير. كلّم المدير.'); return; }
+    const salt = b64u(randomBytes(16));
+    const req = { id, name, phone, birthDate: birthStr({ day:d, month:m, year:y }), serves, photo: joinPhoto,
+      pwHash: await hashPassword(pw, salt), pwSalt: salt, for: st.for || '', linkBy: st.by || '', at: Date.now(), status: 'pending' };
+    await joinUpdate(list=>{ const i = list.findIndex(r=>r.id === id); if(i >= 0) list[i] = req; else list.push(req); return list; });
+    st.reqId = id; setJoinState(st);
+    try{
+      await window.storage.alertSend('join_' + id, { by: name, role: '', to: 'admin', kind: 'join', joinId: id, user: name, at: Date.now(),
+        text: '👤 ' + (prev ? 'طلب تسجيل اتعدّل واتبعت تاني من ' : 'طلب تسجيل جديد من ') + name + (st.for && joinNorm(st.for) !== joinNorm(name) ? ' (اللينك اتعمل لـ "' + st.for + '")' : '') + '\nمستني موافقتك.' });
+    }catch(e){ console.error('join alert failed', e); }
+    joinEditing = false;
+    renderJoinWaiting(req);
+  }catch(e2){
+    console.error('join submit failed', e2);
+    err.textContent = 'الطلب ما اتبعتش. اتأكد من النت وجرّب تاني.';
+  }finally{ joinBusy = false; if(btn.isConnected){ btn.disabled = false; btn.textContent = prev ? 'ابعت الطلب تاني للمدير' : 'ابعت الطلب للمدير'; } }
+}
+function renderJoinWaiting(req){
+  const card = document.getElementById('joinCard');
+  card.innerHTML = JOIN_TOP + `
+    <div class="jn-wait" aria-hidden="true">⏳</div>
+    <h1>طلبك اتبعت للمدير</h1>
+    <p class="jn-sub" style="line-height:1.8;">أول ما يوافق هتدخل على طول من نفس الشاشة دي.<br>تقدر تقفل البرنامج، ولما تفتحه تاني هتلاقيه.</p>
+    <div class="jn-box"><b>الاسم:</b> ${escHtml(req.name)}<br><b>الموبايل:</b> <span dir="ltr">${escHtml(req.phone)}</span><br><b>اتبعت:</b> ${escHtml(joinWhen(req.at))}</div>
+    <button class="ghost jn-edit" style="width:100%;margin-top:12px;">✏️ تعديل بياناتي</button>
+    <button type="button" class="jn-link jn-have">عندي حساب بالفعل، عاوز أدخل</button>
+    <div class="dev-credit"></div>`;
+  joinFillLogo(card);
+  card.querySelector('.jn-edit').addEventListener('click', ()=>{ joinEditing = true; renderJoinForm(req, 'عدّل اللي محتاجه واكتب كلمة السر تاني، وابعت الطلب.'); });
+  joinHaveAccountBtn(card);
+}
+function renderJoinRejected(req){
+  const card = document.getElementById('joinCard');
+  card.innerHTML = JOIN_TOP + `
+    <div class="jn-wait" style="animation:none;" aria-hidden="true">🙏</div>
+    <h1>المدير ما وافقش على الطلب</h1>
+    ${req.reason ? `<div class="jn-reason"><b>السبب:</b> ${escHtml(req.reason)}</div>` : '<p class="jn-sub">كلّم المدير تعرف السبب.</p>'}
+    <button class="primary jn-edit" style="width:100%;margin-top:14px;">✏️ عدّل بياناتك وابعت تاني</button>
+    <button type="button" class="jn-link jn-have">عندي حساب بالفعل، عاوز أدخل</button>
+    <div class="dev-credit"></div>`;
+  joinFillLogo(card);
+  card.querySelector('.jn-edit').addEventListener('click', ()=>{ joinEditing = true; renderJoinForm(req, ''); });
+  joinHaveAccountBtn(card);
+}
+
+/* ---- admin: pending list on the users screen + review window ---- */
+let joinPendingAt = 0;
+async function renderJoinPending(force){
+  const box = document.getElementById('joinPendingBox'); if(!box) return;
+  if(!isAdmin()){ box.innerHTML = ''; return; }
+  if(!force && Date.now() - joinPendingAt < 5000) return;
+  joinPendingAt = Date.now();
+  let list = [];
+  try{ list = (await joinLoad()).filter(r=>r.status === 'pending').sort((a,b)=>(a.at||0)-(b.at||0)); }catch(e){ return; }
+  box.innerHTML = list.length ? `<div class="jp-h">👤 طلبات تسجيل مستنية موافقتك (${list.length})</div>` + list.map(r=>`
+    <div class="jp-row">${avatarHtml({ name: r.name, photo: r.photo }, 36)}<div class="jp-n"><b>${escHtml(r.name)}</b><small>${escHtml(joinWhen(r.at))}</small></div>
+    <button type="button" class="primary" data-join="${escHtml(r.id)}">👀 مراجعة</button></div>`).join('') : '';
+}
+document.getElementById('joinPendingBox').addEventListener('click', e=>{ const b = e.target.closest('button[data-join]'); if(b) openJoinReview(b.dataset.join); });
+function joinMatches(req){
+  const n = joinNorm(req.name), first2 = n.split(' ').slice(0,2).join(' ');
+  const ph = waNumber(req.phone);
+  const out = [];
+  DATA.servants.forEach(s=>{
+    if(s.status) return;
+    const sn = joinNorm(s.name);
+    const phoneHit = ph && personPhones(s).some(p=>waNumber(p.n) === ph);
+    const nameHit = sn === n || sn === first2 || (first2.split(' ').length === 2 && (sn + ' ').startsWith(first2 + ' '));
+    if(phoneHit || nameHit) out.push({ s, score: (phoneHit ? 2 : 0) + (sn === n ? 2 : nameHit ? 1 : 0) + ((s.groups||[]).includes(SERVANTS_GID) ? 1 : 0) });
+  });
+  return out.sort((a,b)=>b.score-a.score).slice(0, 4).map(x=>x.s);
+}
+async function openJoinReview(id){
+  if(!isAdmin()) return;
+  let req = null;
+  try{ req = (await joinLoad()).find(r=>r.id === id); }catch(e){ alert('معرفناش نجيب الطلب. اتأكد من النت وجرّب تاني.'); return; }
+  document.getElementById('joinReviewModal')?.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'joinReviewModal'; wrap.className = 'jr-wrap';
+  document.body.appendChild(wrap);
+  const close = ()=>wrap.remove();
+  wrap.addEventListener('click', e=>{ if(e.target === wrap || e.target.closest('.jr-close')) close(); });
+  if(!req || req.status !== 'pending'){
+    wrap.innerHTML = `<div class="jr-card" style="text-align:center;"><h2>طلب التسجيل</h2>
+      <p style="margin:14px 0;">${!req ? 'الطلب ده مبقاش موجود.' : req.status === 'approved' ? '✅ الطلب ده اتوافق عليه' + (req.decidedBy ? ' (' + escHtml(req.decidedBy) + ')' : '') + '.' : '✕ الطلب ده اترفض' + (req.decidedBy ? ' (' + escHtml(req.decidedBy) + ')' : '') + '.'}</p>
+      <button class="ghost jr-close">إغلاق</button></div>`;
+    try{ await window.storage.chatDelete('join_' + id); }catch(e){}
+    return;
+  }
+  const matches = joinMatches(req);
+  const roleOpts = [['user','خادم (الصلاحيات العامة)'],['attendance','حضور وافتقاد'],['afeqad','افتقاد بس'],['viewOnly','يشوف بس'],['program','برنامج الخدمة بس'],['tenmin','فقرة العشر دقايق بس'],['supervisor','مشرف'],['admin','مدير']];
+  wrap.innerHTML = `<div class="jr-card" role="dialog" aria-label="طلب تسجيل">
+    <h2>👤 طلب تسجيل جديد</h2>
+    <div class="jr-top"><img class="zoomable" src="${escHtml(req.photo)}" alt="${escHtml(req.name)}">
+      <div class="jr-kv"><b>الاسم:</b> <strong>${escHtml(req.name)}</strong><br><b>الموبايل:</b> <a href="tel:${escHtml(req.phone)}" dir="ltr">${escHtml(req.phone)}</a><br>
+      <b>الميلاد:</b> ${escHtml(req.birthDate)}<br><b>بيخدم في:</b> ${escHtml((req.serves||[]).map(groupName).join(' + '))}</div></div>
+    <div class="jr-hint">اتبعت ${escHtml(joinWhen(req.at))}${req.for ? ' · من اللينك اللي اتعمل لـ "' + escHtml(req.for) + '"' : ''}${req.linkBy ? ' · اللينك عمله ' + escHtml(req.linkBy) : ''}</div>
+    <span class="jr-lbl">في قايمة الخدام</span>
+    ${matches.map((s,i)=>`<label class="jr-opt match"><input type="radio" name="jrLink" value="${escHtml(s.id)}" ${i === 0 ? 'checked' : ''}>
+      <span>🔎 اربطه بـ <b>${escHtml(s.name)}</b>${s.phone ? ' · <span dir="ltr">' + escHtml(s.phone) + '</span>' : ''}<br><small style="color:var(--muted);">${escHtml((s.groups||[]).map(groupName).join(' + ') || 'من غير اجتماع')} · هيتحدّث رقمه وتاريخ ميلاده${s.photo || s.photoVer ? '' : ' وصورته'}</small></span></label>`).join('')}
+    <label class="jr-opt"><input type="radio" name="jrLink" value="__new" ${matches.length ? '' : 'checked'}><span>➕ ضيفه جديد في "${escHtml(groupName(SERVANTS_GID))}"</span></label>
+    <label class="jr-opt"><input type="radio" name="jrLink" value="__none"><span>متضيفوش في قايمة الخدام (حساب بس)</span></label>
+    <label class="jr-lbl" for="jrRole">الصلاحيات</label>
+    <select id="jrRole">${roleOpts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>
+    <div class="jr-hint" id="jrRoleHint"></div>
+    <div id="jrGroupsWrap"><span class="jr-lbl">الاجتماعات اللي يشوفها</span><div class="group-grid" id="jrGroups"></div></div>
+    <div class="jr-btns"><button class="primary jr-ok">✅ موافقة</button><button class="ghost danger jr-no">✕ رفض</button></div>
+    <div class="jr-note"></div>
+    <div style="text-align:center;"><button class="ghost jr-close" style="margin-top:6px;">بعدين</button></div>
+  </div>`;
+  const $ = s=>wrap.querySelector(s);
+  buildGroupGrid($('#jrGroups'), (req.serves||[]).length ? req.serves : GROUPS.map(g=>g.id));
+  const syncRole = ()=>{
+    const v = $('#jrRole').value, p = USER_PROFILES.find(x=>x.id === v);
+    $('#jrRoleHint').textContent = p ? p.hint : '';
+    $('#jrGroupsWrap').style.display = (v === 'supervisor' || v === 'admin' || v === 'program' || v === 'tenmin') ? 'none' : '';
+  };
+  $('#jrRole').addEventListener('change', syncRole); syncRole();
+  const note = $('.jr-note');
+  const busy = on=>{ wrap.querySelectorAll('.jr-btns button').forEach(b=>b.disabled = on); };
+  $('.jr-ok').addEventListener('click', async ()=>{
+    const picked = $('#jrRole').value;
+    const role = (picked === 'admin' || picked === 'supervisor') ? picked : 'user';
+    let allowedGroups = Array.from(wrap.querySelectorAll('#jrGroups input:checked')).map(c=>c.value);
+    if(picked === 'program' || picked === 'tenmin' || role !== 'user') allowedGroups = GROUPS.map(g=>g.id);
+    if(role === 'user' && !allowedGroups.length){ note.style.color = 'var(--wine)'; note.textContent = 'اختار اجتماع واحد على الأقل يشوفه.'; return; }
+    if((picked === 'admin' || picked === 'supervisor') && !confirm(`متأكد إنك عاوز تخلّي ${req.name} ${picked === 'admin' ? 'مدير' : 'مشرف'}؟`)) return;
+    busy(true); note.style.color = ''; note.textContent = 'لحظة…';
+    try{
+      const fresh = (await joinLoad()).find(r=>r.id === id);
+      if(!fresh || fresh.status !== 'pending'){ note.textContent = 'الطلب ده اتعامل معاه من جهاز تاني.'; return; }
+      Object.assign(req, fresh);
+      try{ await loadUsers(); }catch(e){}
+      if(USERS.some(u=>joinNorm(u.name) === joinNorm(req.name))){ note.style.color = 'var(--wine)'; note.textContent = 'في مستخدم بنفس الاسم بالفعل. ارفض الطلب واطلب منه يكتب اسمه بشكل مختلف.'; return; }
+      const nu = { name: req.name, role, allowedGroups, addedBy: currentUser ? currentUser.name : '—', addedAt: todayStr(),
+        pwHash: req.pwHash, pwSalt: req.pwSalt, pwSetAt: new Date().toISOString(), photo: req.photo, joinId: req.id };
+      if(PERM_PRESETS[picked]) nu.perms = PERM_PRESETS[picked]();
+      USERS.push(nu);
+      if(!(await saveUsers())){ const i = USERS.indexOf(nu); if(i >= 0) USERS.splice(i, 1); note.style.color = 'var(--wine)'; note.textContent = 'الموافقة ما اتحفظتش. جرّب تاني.'; return; }
+      // the servants list
+      const linkTo = (wrap.querySelector('input[name="jrLink"]:checked') || {}).value || '__none';
+      if(linkTo !== '__none'){
+        if(linkTo === '__new'){
+          DATA.servants.push({
+            id: 's_'+Date.now()+'_'+Math.random().toString(36).slice(2,7), personCode: generateUniquePersonCode(),
+            name: req.name, phone: req.phone, phoneLabel: 'موبايله', area:'', address:'', birthDate: req.birthDate, confessionFather:'', church:'',
+            spouseName:'', occupation:'', workplace:'', children:[], photo: req.photo, groups:[SERVANTS_GID],
+            addedBy: currentUser ? currentUser.name : '—', addedAt: todayStr()
+          });
+        } else {
+          const s = DATA.servants.find(x=>x.id === linkTo);
+          if(s){
+            const ph = waNumber(req.phone);
+            if(!s.phone){ s.phone = req.phone; s.phoneLabel = 'موبايله'; }
+            else if(waNumber(s.phone) !== ph){
+              const more = (s.morePhones||[]).filter(p=>waNumber(p.n) !== ph);
+              s.morePhones = [{ n: s.phone, l: s.phoneLabel || '' }].concat(more);
+              s.phone = req.phone; s.phoneLabel = 'موبايله';
+            }
+            s.birthDate = req.birthDate;
+            if(!s.photo && !s.photoVer) s.photo = req.photo;
+          }
+        }
+        try{ await saveData(); }catch(e){ console.error('join: servant save failed', e); }
+        try{ renderServantList(); }catch(e){}
+      }
+      await joinUpdate(list=>{
+        const cutoff = Date.now() - 30 * 86400000;
+        list = list.filter(r=>r.status === 'pending' || (r.decidedAt || r.at || 0) > cutoff);
+        const r = list.find(x=>x.id === id);
+        if(r){ r.status = 'approved'; r.decidedBy = currentUser ? currentUser.name : ''; r.decidedAt = Date.now(); delete r.pwHash; delete r.pwSalt; delete r.photo; }
+        return list;
+      });
+      try{ await window.storage.chatDelete('join_' + id); }catch(e){}
+      renderUsersList(); renderJoinPending(true);
+      note.style.color = '#2f6b3a'; note.textContent = '✓ اتوافق عليه. هيدخل على طول من موبايله.';
+      setTimeout(close, 1400);
+    }catch(e){
+      console.error('join approve failed', e);
+      note.style.color = 'var(--wine)'; note.textContent = 'حصلت مشكلة: ' + alertErrText(e);
+    }finally{ busy(false); }
+  });
+  $('.jr-no').addEventListener('click', async ()=>{
+    const reason = prompt('سبب الرفض (هيظهر للخادم على موبايله، وتقدر تسيبه فاضي):', '');
+    if(reason === null) return;
+    busy(true); note.style.color = ''; note.textContent = 'لحظة…';
+    try{
+      await joinUpdate(list=>{
+        const r = list.find(x=>x.id === id);
+        if(r && r.status === 'pending'){ r.status = 'rejected'; r.reason = reason.trim(); r.decidedBy = currentUser ? currentUser.name : ''; r.decidedAt = Date.now(); delete r.pwHash; delete r.pwSalt; }
+        return list;
+      });
+      try{ await window.storage.chatDelete('join_' + id); }catch(e){}
+      auditPush({ area:'المستخدمين', action:'رفض طلب تسجيل', target: req.name, changes: reason.trim() ? [{ f:'السبب', to: reason.trim() }] : [] });
+      renderJoinPending(true);
+      note.textContent = 'الطلب اترفض.'; setTimeout(close, 900);
+    }catch(e){ note.style.color = 'var(--wine)'; note.textContent = 'الرفض ما اتحفظش. جرّب تاني.'; }
+    finally{ busy(false); }
+  });
+}
 
 document.getElementById('newUserPasswordToggle').addEventListener('click', ()=>{
   const input = document.getElementById('newUserPassword');
@@ -11318,6 +11932,7 @@ function prettyDate(iso, withYear){
 }
 const TAB_ICONS = {
   spirit:'<path d="M12 3v18"/><path d="M7 8h10"/><path d="M5 21h14"/>',
+  hymns:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   dashboard:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
   servants:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.2 5 4.3"/>',
   attendance:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>',
@@ -11330,8 +11945,8 @@ const TAB_ICONS = {
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2 1.2M17.8 15.3l2 1.2M4.2 16.5l2-1.2M17.8 8.7l2-1.2"/>',
   more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
 };
-const TAB_SHORT = { spirit:'الغذاء اليومي', dashboard:'الرئيسية', servants:'الخدام', attendance:'الحضور', afeqad:'الافتقاد', kfollow:'متابعة الخدام', reports:'التقارير', moves:'النقل', program:'البرنامج', tenmin:'فقرة ١٠ ق', settings:'الإعدادات' };
-const BOTTOM_PRIORITY = ['dashboard','attendance','spirit','servants','program','tenmin','afeqad','kfollow','reports','moves','settings'];
+const TAB_SHORT = { spirit:'الغذاء اليومي', hymns:'الترانيم', dashboard:'الرئيسية', servants:'الخدام', attendance:'الحضور', afeqad:'الافتقاد', kfollow:'متابعة الخدام', reports:'التقارير', moves:'النقل', program:'البرنامج', tenmin:'فقرة ١٠ ق', settings:'الإعدادات' };
+const BOTTOM_PRIORITY = ['dashboard','attendance','spirit','hymns','servants','program','tenmin','afeqad','kfollow','reports','moves','settings'];
 const tabIcon = k=>`<svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_ICONS[k]||''}</svg>`;
 function decorateTopTabs(){
   document.querySelectorAll('nav.tabs button[data-tab]').forEach(b=>{
@@ -11543,6 +12158,7 @@ async function init(){
   }
 
   APP_READY = true;
+  if(joinState()){ showJoinScreen(); return; }
   const personal = await getPersonalLogin();
   // closing the app doesn't stop the 3-minute auto-logout: after that the password (or face) is needed again,
   // and a locked account never opens by itself
@@ -11557,6 +12173,7 @@ async function init(){
     }
   }
   showLoginOverlay(personal ? personal.name : '');
+  if(window.__joinLinkBad) document.getElementById('loginNote').textContent = 'لينك التسجيل ده خلص وقته أو اتستخدم قبل كده. لو ليك حساب ادخل عادي، أو اطلب من المدير لينك جديد.';
  }catch(err){
   console.error('init() crashed', err);
   window.__lastErrorMessage = err && err.message ? err.message : String(err);
@@ -11994,7 +12611,7 @@ function openChat(){
 // admins: every problem alert and lock request in one place, the 🔔 in the top bar
 // (they're kept in the chat collection but not shown in the chat itself)
 let alertsCache = [], alertBellLastNew = 0;
-function isAlertMsg(m){ return m.kind === 'alert' || m.kind === 'lock' || m.kind === 'read'; }
+function isAlertMsg(m){ return m.kind === 'alert' || m.kind === 'lock' || m.kind === 'read' || m.kind === 'join'; }
 function alertSeenKey(){ return 'khodam_alert_seen_' + (currentUser ? currentUser.name : ''); }
 function alertSeenAt(){
   let seen = 0; try{ seen = +localStorage.getItem(alertSeenKey()) || 0; }catch(e){}
@@ -12015,13 +12632,16 @@ function renderAlertBell(){
   const newest = fresh.length ? Math.max(...fresh.map(m=>m.at||0)) : 0;
   if(newest > alertBellLastNew){ alertBellLastNew = newest; btn.classList.remove('ring'); void btn.offsetWidth; btn.classList.add('ring'); }
   if(document.getElementById('alertsOverlay')) renderAlertsList();
+  const jn = alertsCache.filter(m=>m.kind === 'join').map(m=>m.id + (m.at||0)).join();
+  if(jn !== renderAlertBell.lastJoin){ renderAlertBell.lastJoin = jn; try{ renderJoinPending(true); }catch(e){} }
 }
 function renderAlertsList(){
   const ov = document.getElementById('alertsOverlay'); if(!ov) return;
   const seen = +ov.dataset.seen || 0;
   const list = alertsCache.slice().sort((a,b)=>(b.at||0)-(a.at||0));
-  ov.querySelector('.al-list').innerHTML = list.length ? list.map(m=>`<div class="al-item${m.kind === 'read' ? ' read' : ''}${(m.at||0) > seen ? ' new' : ''}">
+  ov.querySelector('.al-list').innerHTML = list.length ? list.map(m=>`<div class="al-item${m.kind === 'read' ? ' read' : ''}${m.kind === 'join' ? ' join' : ''}${(m.at||0) > seen ? ' new' : ''}">
       <div class="al-txt">${escHtml(alertText(m))}</div>
+      ${m.kind === 'join' ? `<button type="button" class="primary al-join" data-join="${escHtml(m.joinId || '')}">👀 مراجعة الطلب</button>` : ''}
       <div class="al-meta"><span>${escHtml(chatDay(m.at||Date.now()))} ${chatTime(m.at||Date.now())}</span><button type="button" class="al-del" data-id="${escHtml(m.id)}">مسح</button></div>
     </div>`).join('') : '<div class="empty-note" style="text-align:center;padding:24px 0;">مفيش تنبيهات. كل المستخدمين تمام ✓</div>';
   ov.querySelector('.al-clear').style.display = list.length ? '' : 'none';
@@ -12043,6 +12663,8 @@ function openAlerts(){
   ov.addEventListener('click', async e=>{
     if(e.target === ov || e.target.closest('.al-x') || e.target.closest('.al-ok')){ closeAlerts(); return; }
     if(e.target.closest('.al-news')){ openNewsReview(false); return; }
+    const jb = e.target.closest('.al-join');
+    if(jb){ openJoinReview(jb.dataset.join); return; }
     const del = e.target.closest('.al-del');
     if(del){ try{ await window.storage.chatDelete(del.dataset.id); }catch(err){ alert('معرفناش نمسح التنبيه، جرّب تاني.'); } return; }
     if(e.target.closest('.al-clear')){
@@ -12062,6 +12684,8 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n51', d: '29-Nov-2026', admin: true, text: '🔗 تسجيل الخدام بقى بلينك: من الإعدادات ← المستخدمين دوس "🔗 لينك تسجيل"، اكتب اسم الخادم واختار اللينك يفضل شغال يوم ولا ٣ أيام ولا أسبوع، وابعته واتساب. الخادم يفتحه من موبايله (وده بيفعّل الموبايل كمان)، ويملا كل بياناته: صورته واسمه الثلاثي ورقمه وتاريخ ميلاده والاجتماع اللي بيخدم فيه، ويختار كلمة السر بنفسه (إنت مش بتشوفها). الطلب يجيلك في 🔔 وفي شاشة المستخدمين: تختار صلاحياته والاجتماعات اللي يشوفها وتربطه بالخادم بتاعه في القايمة (أو يتضاف جديد)، وتدوس ✅ موافقة فيدخل على طول من موبايله، أو ✕ رفض وتكتب السبب. زرار "＋ مستخدم جديد" القديم لسه موجود.' },
+  { id: 'n50', d: '29-Nov-2026', text: '🎵 شاشة جديدة "الترانيم" فيها كتاب «فلنسبح الرب» كله (255 ترنيمة). دوّر على الترنيمة باسمها أو بأي كلمة من جواها أو برقمها، ومش لازم تكتب الهمزة صح. فيه أقسام (رأس السنة، الميلاد، الصوم، الآلام، القيامة، العدرا، القديسين…) و⭐ مفضلة. جوه الترنيمة: "📺 اعرضها للصلاة" بيعرضها بخط كبير على الشاشة كلها مقطع ورا مقطع والقرار بيرجع بعد كل مقطع (تنفع للبروجكتور أو التلفزيون)، و"📤 شير" بيطلع صورة بالإطار الدهبي تبعتها على واتساب، و"📋 نسخ" ينسخ الكلام.' },
   { id: 'n49', d: '21-Nov-2026', text: '📞 بقيت تقدر تسجّل أكتر من رقم تليفون للشخص: في الإضافة والتعديل دوس "➕ إضافة رقم تاني" واختار نوع كل رقم (موبايله، البيت، بابا، ماما، الشغل، أو نوع تاني تكتبه). دوس 💬 جنب الرقم اللي عليه الواتساب (بيبقى أخضر)، والرسايل كلها (افتقاد، تهنئة عيد ميلاد…) هتتبعت عليه. ولما تدوس 📞 لشخص عنده أكتر من رقم هيسألك تتصل على أنهي رقم. البحث بيلاقي الشخص بأي رقم من أرقامه، وملف الإكسيل فيه عمود جديد "تليفونات تانية".' },
   { id: 'n48', d: '17-Nov-2026', text: '🖨️ تقرير "أب الاعتراف" بقى تقدر تطبعه لكل كاهن لوحده: فوق التقرير اختار الكاهن (أو "الكل")، أو دوس "🖨️ اطبع ده بس" جنب اسمه. الورقة فوقها اسم الكاهن كبير وكنيسته وعدد الناس، والجدول فيه رقم وعمود الاجتماع. ولو اخترت "الكل" كل كاهن بيطلع في ورقة لوحده.' },
   { id: 'n47', d: '17-Nov-2026', text: '⛪ أب الاعتراف بقى بيتختار من قايمة: فيها كهنة كنيسة مارجرجس منشية البكري التمانية مكتوبين بشكل واحد. لو أب الاعتراف حد تاني اختار "➕ أب اعتراف تاني" واكتب اسمه ثلاثي وكنيسته، وهيظهر في القايمة للي بعدك. وفي تقرير "أب الاعتراف" بقى فيه للمدير زرار "🧹 توحيد" بيجمّع الكتابات المختلفة لكل أب اعتراف ولاسم الكنيسة، ويوريك معاينة قبل ما يغيّر أي حاجة.' },
@@ -13648,6 +14272,328 @@ async function spRenderStory(body, d){
     for(let k = 1; k <= 3; k++){ const nd = new Date(d); nd.setDate(nd.getDate() + k); await tadrosLoad(tadrosForDay(nd)).catch(()=>{}); }
   }
 }
+/* ---------- HYMNS (الترانيم) ----------
+   The hymn book «فلنسبح الرب» lives in hymns.json next to this page (n, t = title, c = section,
+   b = blocks: k 'v' verse / 'q' chorus, n = verse number, l = lines; "×2" marks a repeat).
+   It's fetched only when the screen opens, so the app stays light and nothing is read from Firebase.
+   Favourites, recent hymns and font size are kept on the device. */
+let HY = null, hyLoading = null, hyQ = '', hyCat = 'all', hyOpen = 0, hyShowAll = false;
+function hyNorm(s){
+  return String(s||'').replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-ي0-9٠-٩\s]/g,' ').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ').trim();
+}
+function hyLoad(){
+  if(HY) return Promise.resolve(HY);
+  if(!hyLoading) hyLoading = fetch('hymns.json?v=' + encodeURIComponent(typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''))
+    .then(r=>{ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(j=>{
+      j.h.forEach(h=>{ h._t = hyNorm(h.t); h._s = hyNorm(h.b.map(b=>b.l.join(' ')).join(' ')); h._ns = (h._t + h._s).replace(/ /g,''); });
+      HY = j; return j;
+    }).catch(e=>{ hyLoading = null; throw e; });
+  return hyLoading;
+}
+function hyLs(k, def){ try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; }catch(e){ return def; } }
+function hySet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+const hyFavs = ()=>hyLs('khodam_hy_fav', []);
+const hyIsFav = n=>hyFavs().includes(n);
+function hyToggleFav(n){ const f = hyFavs(); const i = f.indexOf(n); if(i >= 0) f.splice(i, 1); else f.unshift(n); hySet('khodam_hy_fav', f); }
+function hyAddRecent(n){ const r = hyLs('khodam_hy_recent', []).filter(x=>x !== n); r.unshift(n); hySet('khodam_hy_recent', r.slice(0, 5)); }
+const hyScale = ()=>{ const v = +hyLs('khodam_hy_scale', 1); return v > 0 ? v : 1; };
+function hyGet(n){ return HY && HY.h.find(h=>h.n === n); }
+// "(…) ×2" -> a small "مرتين" badge
+function hyRepWord(k){ return k == 2 ? 'مرتين' : (k == 3 ? '٣ مرات' : k + ' مرات'); }
+function hyLineHtml(l, marks){
+  let h = escHtml(l);
+  if(marks && marks.length) h = hyMark(h, marks);
+  return h.replace(/\s*×\s*(\d)/g, (m, k)=>` <span class="hy-x">${hyRepWord(k)}</span>`);
+}
+// highlight whole words that contain one of the searched words (marking part of a word breaks the Arabic letters)
+function hyMark(html, marks){
+  return html.replace(/[ء-يً-ْ]+/g, w=>{ const nw = hyNorm(w); return marks.some(m=>nw.includes(m)) ? `<mark>${w}</mark>` : w; });
+}
+function hyPlainLine(l){ return l.replace(/\s*×\s*(\d)/g, (m, k)=>` (${hyRepWord(k)})`); }
+function hySearch(q){
+  const nq = hyNorm(q); if(!nq) return null;
+  if(/^\d+$/.test(nq)){ const h = hyGet(+nq); return h ? [h] : []; }
+  const words = nq.split(' '), flat = nq.replace(/ /g,'');
+  const res = [];
+  HY.h.forEach(h=>{
+    const inT = words.every(w=>h._t.includes(w)), inS = words.every(w=>h._t.includes(w) || h._s.includes(w));
+    if(inT || inS || h._ns.includes(flat)) res.push({ h, score: (h._t.includes(nq) ? 0 : inT ? 1 : h._s.includes(nq) ? 2 : 3) });
+  });
+  res.sort((a,b)=>a.score - b.score || a.h.n - b.h.n);
+  return res.map(r=>r.h);
+}
+function hySnippet(h, marks){
+  const lines = [].concat(...h.b.map(b=>b.l));
+  if(marks){ const l = lines.find(x=>{ const n = hyNorm(x); return marks.every(m=>n.includes(m)); }) || lines.find(x=>marks.some(m=>hyNorm(x).includes(m))); if(l) return hyLineHtml(l, marks); }
+  return hyLineHtml(lines[0] || '');
+}
+function hyRow(h, marks){
+  return `<div class="hy-row" data-hy="${h.n}"><div class="hy-n">${h.n}</div><div class="hy-t"><b>${marks ? hyMark(escHtml(h.t), marks) : escHtml(h.t)}</b><small>${hySnippet(h, marks)}</small></div>${hyIsFav(h.n) ? '<span class="hy-star on" aria-label="في المفضلة">★</span>' : ''}</div>`;
+}
+async function renderHymns(){
+  const body = document.getElementById('hyBody');
+  const panel = document.getElementById('panel-hymns');
+  panel.style.setProperty('--hy-scale', hyScale());
+  if(!HY){
+    body.innerHTML = '<div class="card sp-empty">جاري تحميل كتاب الترانيم…</div>';
+    try{ await hyLoad(); }
+    catch(e){ body.innerHTML = '<div class="card sp-empty">معرفناش نفتح كتاب الترانيم دلوقتي. اتأكد إن النت شغال وجرّب تاني.<br><br><button class="ghost" onclick="renderHymns()">🔄 جرّب تاني</button></div>'; return; }
+  }
+  document.getElementById('hySub').textContent = `كتاب «${HY.book}» · ${HY.h.length} ترنيمة`;
+  document.getElementById('hyTop').style.display = hyOpen ? 'none' : '';
+  if(hyOpen) return hyRenderOne(body, hyGet(hyOpen));
+  hyRenderChips();
+  hyRenderList(body);
+}
+function hyRenderChips(){
+  const box = document.getElementById('hyChips');
+  const counts = {}; HY.h.forEach(h=>{ counts[h.c] = (counts[h.c]||0) + 1; });
+  const favN = hyFavs().length;
+  const chips = [['all','الكل', HY.h.length], ['fav','⭐ المفضلة', favN]].concat(HY.cats.map(([k,t])=>[k, t, counts[k]||0]));
+  box.innerHTML = chips.map(([k,t,c])=>`<button type="button" data-hycat="${k}" class="${hyCat === k ? 'on' : ''}">${escHtml(t)}<small>${c}</small></button>`).join('');
+}
+function hyRenderList(body){
+  const q = hyQ.trim();
+  let list, head = '';
+  const marks = q && !/^\d+$/.test(hyNorm(q)) ? hyNorm(q).split(' ') : null;
+  if(q){
+    list = hySearch(q) || [];
+    if(hyCat !== 'all') list = list.filter(h=>hyCat === 'fav' ? hyIsFav(h.n) : h.c === hyCat);
+    head = list.length ? `<div class="hy-sec">لقينا ${list.length} ترنيمة فيها «${escHtml(q)}»</div>` : '';
+  }else{
+    list = hyCat === 'all' ? HY.h : hyCat === 'fav' ? hyFavs().map(hyGet).filter(Boolean) : HY.h.filter(h=>h.c === hyCat);
+  }
+  let html = '';
+  if(!q && hyCat === 'all'){
+    const rec = hyLs('khodam_hy_recent', []).map(hyGet).filter(Boolean);
+    if(rec.length) html += `<div class="hy-sec">🕘 آخر حاجة فتحتها</div>` + rec.map(h=>hyRow(h)).join('') + `<div class="hy-sec" style="margin-top:12px;">📖 كل الترانيم</div>`;
+  }
+  if(!list.length){
+    html += `<div class="sp-empty">${q ? 'مالقيناش ترنيمة فيها الكلام ده. جرّب كلمة تانية أو جزء من الكلمة.' : hyCat === 'fav' ? 'لسه ما عندكش ترانيم في المفضلة. افتح أي ترنيمة ودوس ☆ جنب اسمها.' : 'مفيش ترانيم هنا.'}</div>`;
+  }else{
+    const cap = hyShowAll || q ? list.length : 60;
+    html += head + list.slice(0, cap).map(h=>hyRow(h, marks)).join('');
+    if(list.length > cap) html += `<button class="ghost hy-more" type="button" id="hyMore">اعرض الباقي (${list.length - cap})</button>`;
+  }
+  if(q) html += '<div class="hy-note">مش لازم تكتب الهمزة أو التاء المربوطة صح… هيلاقيها برضه 👌 وتقدر تكتب رقم الترنيمة.</div>';
+  body.innerHTML = `<div class="card" style="padding-top:12px;">${html}</div>`;
+  const more = document.getElementById('hyMore'); if(more) more.onclick = ()=>{ hyShowAll = true; hyRenderList(body); };
+}
+function hyOpenHymn(n){ hyOpen = n; hyAddRecent(n); renderHymns(); window.scrollTo({ top: 0 }); }
+function hyRenderOne(body, h){
+  if(!h){ hyOpen = 0; return renderHymns(); }
+  const marks = hyQ.trim() && !/^\d+$/.test(hyNorm(hyQ)) ? hyNorm(hyQ).split(' ') : null;
+  const cat = (HY.cats.find(c=>c[0] === h.c) || [,''])[1];
+  const blocks = h.b.map(b=>{
+    const lines = b.l.map(l=>hyLineHtml(l, marks)).join('<br>');
+    return b.k === 'q' ? `<div class="hy-q"><div class="ql">القرار</div>${lines}</div>` : `<div class="hy-v"><span class="vn">${b.n || ''}</span><div>${lines}</div></div>`;
+  }).join('');
+  const prev = hyGet(h.n - 1), next = hyGet(h.n + 1);
+  body.innerHTML = `<div class="card">
+    <button class="hy-back" type="button" id="hyBack">› رجوع للترانيم</button>
+    <div class="hy-head"><div class="hy-n" style="flex-basis:40px;height:40px;font-size:.95rem;">${h.n}</div><h2>${escHtml(h.t)}</h2>
+      <button type="button" class="hy-star ${hyIsFav(h.n) ? 'on' : ''}" id="hyFav" title="المفضلة" aria-label="المفضلة">${hyIsFav(h.n) ? '★' : '☆'}</button></div>
+    <div class="hy-meta"><span>${escHtml(cat)}</span><span class="hy-fs"><button class="ghost" type="button" id="hyFontUp" title="تكبير الخط">أ+</button><button class="ghost" type="button" id="hyFontDown" title="تصغير الخط">أ-</button></span></div>
+    <div class="hy-bar">
+      <button class="primary" type="button" id="hyPray">📺 اعرضها للصلاة</button>
+      <button class="ghost" type="button" id="hyShare">📤 شير</button>
+      <button class="ghost" type="button" id="hyCopy">📋 نسخ</button>
+    </div>
+  </div>
+  <div class="card hy-body">${blocks}</div>
+  <div class="hy-nav">
+    ${next ? `<button class="ghost" type="button" data-hy="${next.n}">› ${next.n}. ${escHtml(next.t)}</button>` : '<span></span>'}
+    ${prev ? `<button class="ghost" type="button" data-hy="${prev.n}">${prev.n}. ${escHtml(prev.t)} ‹</button>` : ''}
+  </div>`;
+  document.getElementById('hyBack').onclick = ()=>{ hyOpen = 0; renderHymns(); };
+  document.getElementById('hyFav').onclick = ()=>{ hyToggleFav(h.n); hyRenderOne(body, h); };
+  document.getElementById('hyPray').onclick = ()=>hyShowOpen(h);
+  document.getElementById('hyShare').onclick = ()=>hyShare(h);
+  document.getElementById('hyCopy').onclick = async e=>{
+    const b = e.currentTarget;
+    try{ await navigator.clipboard.writeText(h.t + '\n\n' + hyPlainText(h)); b.textContent = '✓ اتنسخت'; }catch(err){ b.textContent = 'مقدرناش ننسخ'; }
+    setTimeout(()=>{ b.textContent = '📋 نسخ'; }, 1600);
+  };
+  const scale = d=>{ const v = Math.min(1.9, Math.max(0.85, Math.round((hyScale() + d) * 100) / 100)); hySet('khodam_hy_scale', v); document.getElementById('panel-hymns').style.setProperty('--hy-scale', v); };
+  document.getElementById('hyFontUp').onclick = ()=>scale(0.1);
+  document.getElementById('hyFontDown').onclick = ()=>scale(-0.1);
+}
+function hyPlainText(h){
+  return h.b.map(b=>{
+    const lines = b.l.map(hyPlainLine);
+    if(b.k === 'q') return ['✦ القرار ✦'].concat(lines).join('\n');
+    if(b.n) lines[0] = b.n + '- ' + lines[0];
+    return lines.join('\n');
+  }).join('\n\n');
+}
+
+/* the share picture: same paper, gold frame and Ϣⲙϣⲉ signature as the readings, but each stanza
+   keeps its own lines, the chorus is in wine colour under a small "القرار" label */
+async function hyShareImage(h){
+  await spFontsReady();
+  try{ await document.fonts.load("400 80px 'Noto Sans Coptic'", 'Ϣⲙϣⲉ'); }catch(e){}
+  if(!spIconImg) spIconImg = spLoadImg('icon-v2-192.png');
+  const icon = await spIconImg;
+  const W = 1080, P = 110, TW = W - 2*P;
+  const m = spMeasureCtx(); m.direction = 'rtl';
+  let fs = 44, rows;
+  const build = ()=>{
+    m.font = `400 ${fs}px 'Amiri', serif`;
+    const out = [];
+    h.b.forEach((b, i)=>{
+      if(i) out.push({ gap:true });
+      if(b.k === 'q') out.push({ label:'✦ القرار ✦' });
+      b.l.forEach((l, j)=>{
+        const t = (j === 0 && b.n ? '(' + String(b.n).replace(/\d/g, d=>'٠١٢٣٤٥٦٧٨٩'[d]) + ') ' : '') + hyPlainLine(l);
+        spWrap(m, t, TW).forEach(x=>out.push({ t:x, q: b.k === 'q' }));
+      });
+    });
+    return out;
+  };
+  for(;;){ rows = build(); const hgt = rows.reduce((s,r)=>s + (r.gap ? fs*0.6 : r.label ? fs*1.1 : fs*1.75), 0); if(hgt < 8200 || fs <= 26) break; fs -= 2; }
+  const lh = Math.round(fs * 1.75), gap = Math.round(fs * 0.6), lab = Math.round(fs * 1.1);
+  const bodyH = rows.reduce((s,r)=>s + (r.gap ? gap : r.label ? lab : lh), 0);
+  m.font = "700 64px 'Amiri', serif";
+  const headLines = spWrap(m, h.t, TW, 3);
+  const top = 110, footH = 190, headH = 46 + headLines.length * 84 + 62 + 70;
+  const H = top + headH + bodyH + footH + 60;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d'); ctx.direction = 'rtl';
+  const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#fffdf6'); bg.addColorStop(.55, '#fbf6ea'); bg.addColorStop(1, '#f3e8cf');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#c8a75a'; ctx.lineWidth = 5; spRoundRect(ctx, 44, 44, W - 88, H - 88, 10); ctx.stroke();
+  ctx.lineWidth = 2; spRoundRect(ctx, 60, 60, W - 120, H - 120, 6); ctx.stroke();
+  ctx.fillStyle = '#c8a75a';
+  [[60,60],[W-60,60],[60,H-60],[W-60,H-60]].forEach(([x,y])=>{ ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI*2); ctx.fill(); });
+  let y = top; ctx.textAlign = 'center';
+  ctx.font = "700 32px 'Cairo', sans-serif"; ctx.fillStyle = '#B0822C'; ctx.fillText('🎵 ترنيمة ' + h.n, W/2, y + 30); y += 46;
+  ctx.font = "700 64px 'Amiri', serif"; ctx.fillStyle = '#7A2E2E';
+  headLines.forEach(l=>{ ctx.fillText(l, W/2, y + 66); y += 84; });
+  ctx.font = "600 27px 'Cairo', sans-serif"; ctx.fillStyle = '#857963'; ctx.fillText(`من كتاب «${HY ? HY.book : 'فلنسبح الرب'}»`, W/2, y + 48); y += 62;
+  ctx.font = "700 30px 'Cairo', sans-serif"; ctx.fillStyle = '#c8a75a'; ctx.fillText('✦     ✠     ✦', W/2, y + 44); y += 70;
+  rows.forEach(r=>{
+    if(r.gap){ y += gap; return; }
+    if(r.label){ ctx.font = `700 ${Math.round(fs*0.62)}px 'Cairo', sans-serif`; ctx.fillStyle = '#B0822C'; ctx.fillText(r.label, W/2, y + fs*0.8); y += lab; return; }
+    ctx.font = `${r.q ? 700 : 400} ${fs}px 'Amiri', serif`; ctx.fillStyle = r.q ? '#7A2E2E' : '#2F2A24';
+    ctx.fillText(r.t, W/2, y + fs * 1.15); y += lh;
+  });
+  y = H - 60 - footH + 30;
+  const lg = ctx.createLinearGradient(P, 0, W - P, 0); lg.addColorStop(0, 'rgba(200,167,90,0)'); lg.addColorStop(.5, '#c8a75a'); lg.addColorStop(1, 'rgba(200,167,90,0)');
+  ctx.fillStyle = lg; ctx.fillRect(P, y, TW, 2);
+  ctx.direction = 'ltr';
+  ctx.font = "400 84px 'Noto Sans Coptic', serif"; const nameW = ctx.measureText('Ϣⲙϣⲉ').width;
+  ctx.font = "600 26px 'Cairo', sans-serif"; const subW = ctx.measureText('برنامج الخدمة').width;
+  const iconD = icon ? 78 : 0, g1 = icon ? 24 : 0, g2 = 26;
+  let x = (W - (iconD + g1 + nameW + g2 + subW)) / 2; const cy = y + 92;
+  if(icon){ ctx.save(); spRoundRect(ctx, x, cy - iconD/2, iconD, iconD, 18); ctx.clip(); ctx.drawImage(icon, x, cy - iconD/2, iconD, iconD); ctx.restore(); x += iconD + g1; }
+  const gg = ctx.createLinearGradient(x, 0, x + nameW, 0);
+  gg.addColorStop(0, '#8f6d26'); gg.addColorStop(.35, '#c8a75a'); gg.addColorStop(.5, '#e6cf8e'); gg.addColorStop(.65, '#c8a75a'); gg.addColorStop(1, '#8f6d26');
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = "400 84px 'Noto Sans Coptic', serif"; ctx.fillStyle = gg; ctx.fillText('Ϣⲙϣⲉ', x, cy + 4); x += nameW + g2;
+  ctx.fillStyle = 'rgba(200,167,90,.6)'; ctx.fillRect(x - g2/2 - 1, cy - 22, 2, 44);
+  ctx.font = "600 26px 'Cairo', sans-serif"; ctx.fillStyle = '#857963'; ctx.fillText('برنامج الخدمة', x, cy + 2);
+  return new Promise(res=>c.toBlob(res, 'image/jpeg', 0.92));
+}
+async function hyShare(h){
+  let blob = null;
+  try{ blob = await hyShareImage(h); }catch(e){ console.warn('hymn picture failed', e); }
+  if(blob){
+    openPhotoViewer(URL.createObjectURL(blob), ('ترنيمة ' + h.n + ' - ' + h.t).replace(/[\\/:*?"<>|]+/g, '').slice(0, 60));
+    const pv = document.getElementById('photoViewer'); if(pv) pv.classList.add('pv-card');
+    return;
+  }
+  const text = h.t + '\n\n' + hyPlainText(h);
+  try{ if(navigator.share){ await navigator.share({ title: h.t, text }); return; } }catch(e){ if(e && e.name === 'AbortError') return; }
+  waOpen('https://wa.me/?text=' + encodeURIComponent(text));
+}
+
+/* prayer mode: one stanza at a time, full screen, big letters; the chorus comes back after
+   every verse (unless the book already repeats it), swipe / arrows / tap the sides to move */
+let hyShowState = null;
+function hySlides(h){
+  const q = h.b.find(b=>b.k === 'q');
+  const chunks = b=>{ const out = []; for(let i = 0; i < b.l.length; i += 4) out.push(b.l.slice(i, i + 4)); return out; };
+  const slides = [{ title:true }];
+  const push = (b, label)=>chunks(b).forEach((ls, i)=>slides.push({ label: i ? label + ' (تكملة)' : label, lines: ls, q: b.k === 'q' }));
+  h.b.forEach((b, i)=>{
+    if(b.k === 'q'){ push(b, 'القرار'); return; }
+    push(b, b.n ? 'المقطع ' + b.n : (h.b.length > 1 ? 'المقطع' : ''));
+    const nx = h.b[i + 1];
+    const already = q && q.l.some(x=>b.l.includes(x));
+    if(q && !(nx && nx.k === 'q') && !already && h.b.indexOf(q) !== i + 1) push(q, 'القرار');
+  });
+  return slides;
+}
+function hyShowOpen(h){
+  hyShowClose();
+  const el = document.createElement('div'); el.id = 'hyShow';
+  try{ if(localStorage.getItem('khodam_hy_show_light') === '1') el.classList.add('light'); }catch(e){}
+  el.innerHTML = `<div class="top"><b>${escHtml(h.t)}</b><div style="display:flex;gap:8px;">
+      <button type="button" class="hs-theme" title="خلفية فاتحة / غامقة">☀️ / 🌙</button><button type="button" class="hs-x">✕ خروج</button></div></div>
+    <div class="mid"><div class="lbl"></div><div class="txt"></div></div>
+    <div class="bot"><button type="button" class="nb hs-prev" aria-label="اللي قبله">›</button><div><div class="dots"></div><div class="pos"></div></div><button type="button" class="nb hs-next" aria-label="اللي بعده">‹</button></div>`;
+  document.body.appendChild(el);
+  hyShowState = { h, el, slides: hySlides(h), i: 0, wake: null };
+  el.querySelector('.hs-x').onclick = hyShowClose;
+  el.querySelector('.hs-theme').onclick = ()=>{ el.classList.toggle('light'); try{ localStorage.setItem('khodam_hy_show_light', el.classList.contains('light') ? '1' : '0'); }catch(e){} };
+  el.querySelector('.hs-prev').onclick = ()=>hyShowGo(-1);
+  el.querySelector('.hs-next').onclick = ()=>hyShowGo(1);
+  el.querySelector('.mid').onclick = e=>{ const r = el.getBoundingClientRect(); hyShowGo(e.clientX < r.left + r.width/2 ? 1 : -1); };
+  let sx = null, sy = null;
+  el.addEventListener('touchstart', e=>{ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive:true });
+  el.addEventListener('touchend', e=>{ if(sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)){ e.preventDefault(); hyShowGo(dx > 0 ? 1 : -1); } });
+  document.addEventListener('keydown', hyShowKey);
+  window.addEventListener('resize', hyShowFit);
+  try{ if(el.requestFullscreen) el.requestFullscreen().catch(()=>{}); }catch(e){}
+  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(w=>{ if(hyShowState) hyShowState.wake = w; else w.release(); }).catch(()=>{}); }catch(e){}
+  hyShowRender();
+}
+function hyShowKey(e){
+  if(!hyShowState) return;
+  if(e.key === 'Escape'){ hyShowClose(); return; }
+  if(e.key === 'ArrowLeft' || e.key === 'PageDown' || e.key === ' ' || e.key === 'ArrowDown'){ e.preventDefault(); hyShowGo(1); }
+  if(e.key === 'ArrowRight' || e.key === 'PageUp' || e.key === 'ArrowUp'){ e.preventDefault(); hyShowGo(-1); }
+}
+function hyShowGo(d){ const s = hyShowState; if(!s) return; const i = Math.min(s.slides.length - 1, Math.max(0, s.i + d)); if(i === s.i) return; s.i = i; hyShowRender(); }
+function hyShowRender(){
+  const s = hyShowState; if(!s) return;
+  const sl = s.slides[s.i], el = s.el;
+  el.querySelector('.lbl').textContent = sl.title ? '🎵 ترنيمة ' + s.h.n : (sl.label ? '✦ ' + sl.label + ' ✦' : '');
+  el.querySelector('.txt').innerHTML = sl.title ? `<span style="font-family:'Amiri',serif;color:${el.classList.contains('light') ? '#7A2E2E' : '#f3dc8c'}">${escHtml(s.h.t)}</span>` : sl.lines.map(l=>hyLineHtml(l)).join('<br>');
+  el.querySelector('.hs-prev').disabled = s.i === 0;
+  el.querySelector('.hs-next').disabled = s.i === s.slides.length - 1;
+  el.querySelector('.dots').innerHTML = s.slides.length <= 24 ? s.slides.map((x, k)=>`<i class="${k === s.i ? 'on' : ''}"></i>`).join('') : '';
+  el.querySelector('.pos').textContent = s.i === s.slides.length - 1 ? 'آمين 🙏 · دوس ✕ للخروج' : (s.i === 0 ? 'اسحب أو دوس على الشاشة أو الأسهم عشان تكمل' : `${s.i} من ${s.slides.length - 1}`);
+  hyShowFit();
+}
+// biggest letters that still fit the screen
+function hyShowFit(){
+  const s = hyShowState; if(!s) return;
+  const mid = s.el.querySelector('.mid'), txt = s.el.querySelector('.txt');
+  let fs = Math.min(window.innerWidth * 0.085, window.innerHeight * 0.11, 86);
+  txt.style.fontSize = fs + 'px';
+  for(let k = 0; k < 30 && (txt.scrollHeight > mid.clientHeight * 0.86 || txt.scrollWidth > mid.clientWidth) && fs > 16; k++){ fs *= 0.92; txt.style.fontSize = fs + 'px'; }
+}
+function hyShowClose(){
+  const s = hyShowState; hyShowState = null;
+  document.removeEventListener('keydown', hyShowKey);
+  window.removeEventListener('resize', hyShowFit);
+  if(s){ try{ if(s.wake) s.wake.release(); }catch(e){} s.el.remove(); }
+  try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
+}
+document.addEventListener('fullscreenchange', ()=>{ if(!document.fullscreenElement && hyShowState) setTimeout(hyShowFit, 50); });
+(function hyWire(){
+  const panel = document.getElementById('panel-hymns'); if(!panel) return;
+  const inp = document.getElementById('hyQ'), clr = document.getElementById('hyClear');
+  let t = null;
+  inp.addEventListener('input', ()=>{ clearTimeout(t); t = setTimeout(()=>{ hyQ = inp.value; hyShowAll = false; clr.style.display = hyQ ? '' : 'none'; if(HY) hyRenderList(document.getElementById('hyBody')); }, 160); });
+  clr.addEventListener('click', ()=>{ inp.value = ''; hyQ = ''; clr.style.display = 'none'; if(HY) hyRenderList(document.getElementById('hyBody')); inp.focus(); });
+  document.getElementById('hyChips').addEventListener('click', e=>{ const b = e.target.closest('[data-hycat]'); if(!b) return; hyCat = b.dataset.hycat; hyShowAll = false; hyRenderChips(); hyRenderList(document.getElementById('hyBody')); });
+  document.getElementById('hyBody').addEventListener('click', e=>{ const r = e.target.closest('[data-hy]'); if(r) hyOpenHymn(+r.dataset.hy); });
+})();
+
 document.querySelectorAll('#panel-spirit [data-sp]').forEach(b=>b.addEventListener('click', ()=>{ spTab = b.dataset.sp; spEditNote = ''; spEditStory = ''; renderSpirit(); }));
 document.getElementById('spPrevDay').addEventListener('click', ()=>{ spOffset--; renderSpirit(); });
 document.getElementById('spNextDay').addEventListener('click', ()=>{ spOffset++; renderSpirit(); });
