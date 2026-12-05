@@ -63,6 +63,11 @@ body{
 }
 .wrap{max-width:980px;margin:0 auto;padding:24px 18px 60px;}
 
+/* Pinshti watermark (original files 05-Dec-2026): Ⲡ stamp + Coptic cross stamp, fixed 72px tile behind all content, no animation */
+.pinshti-wm{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.13;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='%237a5a14' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2818 18%29 scale%28.85%29'%3E%3Ccircle r='15'/%3E%3Ccircle r='12.2' stroke-dasharray='1.5 2.5' stroke-width='1.1'/%3E%3Cpath d='M-8.5-6.5c0-1.8 1.4-2.4 2.6-1.9h11.8c1.2-.5 2.6.1 2.6 1.9M-5-8.2v15.4M5-8.2v15.4M-7.3 7.3h4.6M2.7 7.3h4.6' stroke-width='2.5'/%3E%3C/g%3E%3Cg transform='translate%2854 54%29 scale%28.85%29'%3E%3Ccircle r='15'/%3E%3Ccircle r='12.2' stroke-dasharray='1.5 2.5' stroke-width='1.1'/%3E%3Cg fill='%237a5a14' stroke='none'%3E%3Cg transform='rotate%280%29'%3E%3Cpath d='M-1.6-2.5L-2.8-7.2H2.8L1.6-2.5Z'/%3E%3Ccircle cx='0' cy='-9.2' r='1.35'/%3E%3Ccircle cx='-2.6' cy='-8.2' r='1.15'/%3E%3Ccircle cx='2.6' cy='-8.2' r='1.15'/%3E%3C/g%3E%3Cg transform='rotate%2890%29'%3E%3Cpath d='M-1.6-2.5L-2.8-7.2H2.8L1.6-2.5Z'/%3E%3Ccircle cx='0' cy='-9.2' r='1.35'/%3E%3Ccircle cx='-2.6' cy='-8.2' r='1.15'/%3E%3Ccircle cx='2.6' cy='-8.2' r='1.15'/%3E%3C/g%3E%3Cg transform='rotate%28180%29'%3E%3Cpath d='M-1.6-2.5L-2.8-7.2H2.8L1.6-2.5Z'/%3E%3Ccircle cx='0' cy='-9.2' r='1.35'/%3E%3Ccircle cx='-2.6' cy='-8.2' r='1.15'/%3E%3Ccircle cx='2.6' cy='-8.2' r='1.15'/%3E%3C/g%3E%3Cg transform='rotate%28270%29'%3E%3Cpath d='M-1.6-2.5L-2.8-7.2H2.8L1.6-2.5Z'/%3E%3Ccircle cx='0' cy='-9.2' r='1.35'/%3E%3Ccircle cx='-2.6' cy='-8.2' r='1.15'/%3E%3Ccircle cx='2.6' cy='-8.2' r='1.15'/%3E%3C/g%3E%3Crect x='-2.5' y='-2.5' width='5' height='5' rx='.6'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%237a5a14' stroke='none'%3E%3Ccircle cx='54' cy='18' r='1.3'/%3E%3Ccircle cx='18' cy='54' r='1.3'/%3E%3C/g%3E%3C/svg%3E") 0 0/72px 72px repeat;}
+html[data-theme="dark"] .pinshti-wm{opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='%23e9c46a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2818 18%29 scale%28.85%29'%3E%3Ccircle r='15'/%3E%3Ccircle r='12.2' stroke-dasharray='1.5 2.5' stroke-width='1.1'/%3E%3Cpath d='M-8.5-6.5c0-1.8 1.4-2.4 2.6-1.9h11.8c1.2-.5 2.6.1 2.6 1.9M-5-8.2v15.4M5-8.2v15.4M-7.3 7.3h4.6M2.7 7.3h4.6' stroke-width='2.5'/%3E%3C/g%3E%3Cg transform='translate%2854 54%29 scale%28.85%29'%3E%3Ccircle r='15'/%3E%3Ccircle r='12.2' stroke-dasharray='1.5 2.5' stroke-width='1.1'/%3E%3Cg fill='%23e9c46a' stroke='none'%3E%3Cg transform='rotate%280%29'%3E%3Cpath d='M-1.6-2.5L-2.8-7.2H2.8L1.6-2.5Z'/%3E%3Ccircle cx='0' cy='-9.2' r='1.35'/%3E%3Ccircle cx='-2.6' cy='-8.2' r='1.15'/%3E%3Ccircle cx='2.6' cy='-8.2' r='1.15'/%3E%3C/g%3E%3Cg transform='rotate%2890%29'%3E%3Cpath d='M-1.6-2.5L-2.8-7.2H2.8L1.6-2.5Z'/%3E%3Ccircle cx='0' cy='-9.2' r='1.35'/%3E%3Ccircle cx='-2.6' cy='-8.2' r='1.15'/%3E%3Ccircle cx='2.6' cy='-8.2' r='1.15'/%3E%3C/g%3E%3Cg transform='rotate%28180%29'%3E%3Cpath d='M-1.6-2.5L-2.8-7.2H2.8L1.6-2.5Z'/%3E%3Ccircle cx='0' cy='-9.2' r='1.35'/%3E%3Ccircle cx='-2.6' cy='-8.2' r='1.15'/%3E%3Ccircle cx='2.6' cy='-8.2' r='1.15'/%3E%3C/g%3E%3Cg transform='rotate%28270%29'%3E%3Cpath d='M-1.6-2.5L-2.8-7.2H2.8L1.6-2.5Z'/%3E%3Ccircle cx='0' cy='-9.2' r='1.35'/%3E%3Ccircle cx='-2.6' cy='-8.2' r='1.15'/%3E%3Ccircle cx='2.6' cy='-8.2' r='1.15'/%3E%3C/g%3E%3Crect x='-2.5' y='-2.5' width='5' height='5' rx='.6'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23e9c46a' stroke='none'%3E%3Ccircle cx='54' cy='18' r='1.3'/%3E%3Ccircle cx='18' cy='54' r='1.3'/%3E%3C/g%3E%3C/svg%3E");}
+@media print{.pinshti-wm{display:none;}}
+
 .sticky-top-bar{
   position:sticky;
   top:0;
@@ -2097,6 +2102,7 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
 </style>
 </head>
 <body>
+<div class="pinshti-wm" aria-hidden="true"></div>
 <div id="serviceGate" style="position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--cream);font-family:'Cairo',sans-serif;direction:rtl;">
   <div style="width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 22px;box-shadow:0 8px 24px rgba(27,42,74,.12);text-align:center;">
     <div style="font-size:2.4rem;line-height:1;">⛪</div>
@@ -4131,7 +4137,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '29-Nov-2026 D';
+const APP_VERSION = '05-Dec-2026 A';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -12848,6 +12854,7 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n54', d: '05-Dec-2026', text: '✨ أرضية البرنامج بقى فيها علامة Pinshti المائية: أختام صغيرة فيها حرف Ⲡ القبطي والصليب القبطي، بلون دهبي خفيف في الغامق وبني دهبي في الفاتح. بتبان بس في الأرضية بين الكروت، ومش بتغطي على أي كلام.' },
   { id: 'n53', d: '29-Nov-2026', text: '📖 شاشة الترانيم بقت بشكل كتاب الترانيم المطبوع: غلاف الكتاب في أول الشاشة، وصفحة الترنيمة بنفس ورق الكتاب والاسطوانات ومفتاح الصول، والعنوان و"القرار" بالأحمر، وكل سطر متقسم على عمودين. ووضع العرض بقى على مقاس التلفزيون بنفس شكل الكتاب: بيملا الشاشة، والكلام جوه الإطار الآمن علشان التلفزيون مايقصّش منه، والحروف كبيرة على قد الشاشة. ولو عاوز الخلفية الغامقة القديمة دوس 📖 / 🌙.' },
   { id: 'n52', d: '29-Nov-2026', text: '🎶 شاشة الترانيم اتجددت بشكل جديد (عنابي ودهبي وأرضية فيها نوتة موسيقية)، والأقسام كلها بقت ظاهرة دواير، وفيه "ترنيمة النهارده". وفيه تبويب جديد "ترانيم الاجتماع": لكل اجتماع (الجمعة والأحد أو أي يوم تاني) قايمة ترانيم مترتبة، ودوس "📺 صلّي بيهم كلهم ورا بعض" تتعرض واحدة ورا التانية والقايمة باينة فوق. المدير والمشرف و"خادم الترانيم" بس اللي يجهّزوا القوايم (من الترنيمة دوس "➕ للاجتماع")، والباقي يشوفوها ويعرضوها. وفيه نوع مستخدم جديد "خادم الترانيم" بيشوف لوحة المعلومات والترانيم بس.' },
   { id: 'n51', d: '29-Nov-2026', admin: true, text: '🔗 تسجيل الخدام بقى بلينك: من الإعدادات ← المستخدمين دوس "🔗 لينك تسجيل"، اكتب اسم الخادم واختار اللينك يفضل شغال يوم ولا ٣ أيام ولا أسبوع، وابعته واتساب. الخادم يفتحه من موبايله (وده بيفعّل الموبايل كمان)، ويملا كل بياناته: صورته واسمه الثلاثي ورقمه وتاريخ ميلاده والاجتماع اللي بيخدم فيه، ويختار كلمة السر بنفسه (إنت مش بتشوفها). الطلب يجيلك في 🔔 وفي شاشة المستخدمين: تختار صلاحياته والاجتماعات اللي يشوفها وتربطه بالخادم بتاعه في القايمة (أو يتضاف جديد)، وتدوس ✅ موافقة فيدخل على طول من موبايله، أو ✕ رفض وتكتب السبب. زرار "＋ مستخدم جديد" القديم لسه موجود.' },
