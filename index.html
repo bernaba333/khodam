@@ -2610,6 +2610,7 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
       <button type="button" class="primary" id="newUserToggleBtn">＋ مستخدم جديد</button>
       <button type="button" class="ghost" id="deviceActBtn" title="كود يفتح البرنامج على موبايل جديد من غير باسورد الخدمة">📱 تفعيل جهاز جديد</button>
       <button type="button" class="ghost" id="joinLinkBtn" title="لينك تبعته للخادم يسجّل بياناته ويختار كلمة السر، وانت توافق">🔗 لينك تسجيل</button>
+      <button type="button" class="ghost" id="svcPwBtn" title="يقفل البرنامج على كل الأجهزة، وتفعّل اللي انت عاوزه تاني بكود">🔑 تغيير باسورد الخدمة</button>
       <input type="text" id="userSearch" placeholder="🔍 دوّر على اسم">
     </div>
     <div id="joinPendingBox"></div>
@@ -3312,6 +3313,9 @@ setInterval(()=>{ if(alertLsGet(ALERT_Q_KEY, []).length) flushAlerts(); }, 60000
           });
           return;
         }
+        // a phone that registered by link and waits for the admin (it has no service password)
+        let js = null; try{ js = JSON.parse(localStorage.getItem('khodam_join') || 'null'); }catch(e){}
+        if(js && js.guest && !joinCode && window.joinGuestStart){ gate.style.display = 'none'; window.joinGuestStart(); return; }
         showForm();
       }
     });
@@ -3347,9 +3351,16 @@ setInterval(()=>{ if(alertLsGet(ALERT_Q_KEY, []).length) flushAlerts(); }, 60000
         try{ snap = await db.collection('pair').doc(id).get(); }
         catch(e){ if(!(e && e.code === 'permission-denied')) throw e; }   // a wrong or expired code isn't readable at all
         if(!snap || !snap.exists){ msg.textContent = badMsg; reportProblem('gate', joinCode ? 'فتح لينك تسجيل خلص وقته أو اتستخدم قبل كده.' : 'كتب كود تفعيل غلط أو وقته خلص.'); sub.textContent = joinCode ? 'لينك التسجيل مش شغال' : sub.textContent; return; }
-        const svcPw = await pairDecrypt(code, snap.data());
         joinConsumed = true;
-        if(snap.data().join) markJoin(snap.data());
+        if(snap.data().join){
+          // registration link: open the form without the service password (06-Dec-2026 A)
+          const d = snap.data();
+          try{ localStorage.setItem('khodam_join', JSON.stringify({ guest: 1, for: d.for || '', by: d.by || '', pid: id, exp: d.exp || 0, at: Date.now() })); }catch(e){}
+          gate.style.display = 'none';
+          if(window.joinGuestStart) window.joinGuestStart();
+          return;
+        }
+        const svcPw = await pairDecrypt(code, snap.data());
         await auth.signInWithEmailAndPassword(SERVICE_EMAIL, svcPw);
         setSavedPw(svcPw);
         db.collection('pair').doc(id).delete().catch(()=>{});   // one use only
@@ -3466,7 +3477,71 @@ setInterval(()=>{ if(alertLsGet(ALERT_Q_KEY, []).length) flushAlerts(); }, 60000
         return { code, id, exp };
       },
       cancel: id=> db.collection('pair').doc(id).delete(),
-      async used(id){ const s = await db.collection('pair').doc(id).get(); return !s.exists; }
+      async used(id){ const s = await db.collection('pair').doc(id).get(); return !s.exists; },
+      // registration by link (06-Dec-2026 A): the admin's answer to a phone that registered without
+      // the service password. Approval puts the password in pair/<rid>, encrypted with that phone's own
+      // secret k, so only that phone can open it; a rejection leaves just the reason there.
+      async joinResult(rid, k, ok, reason, typedPw){
+        if(!rid || !k || await pairId(k) !== rid) throw new Error('bad join request secret');
+        if(!ok){
+          await db.collection('pair').doc(rid).set({ join: true, rej: true, reason: String(reason || '').slice(0, 300), exp: Date.now() + 14 * 86400000, at: Date.now() });
+          return;
+        }
+        if(typedPw){ await auth.signInWithEmailAndPassword(SERVICE_EMAIL, typedPw); setSavedPw(typedPw); }
+        const svcPw = getSavedPw();
+        if(!svcPw) throw Object.assign(new Error('no saved service password'), { code:'no-saved-pw' });
+        const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, await pairKey(k, salt), enc.encode(svcPw));
+        await db.collection('pair').doc(rid).set({ c: b64(ct), iv: b64(iv), s: b64(salt), exp: Date.now() + 30 * 86400000, ok: true, at: Date.now() });
+      },
+      // requests that not-signed-in phones left in joinreq/<id of the link (or rejection) they came with>
+      async joinInbox(){
+        const snap = await db.collection('joinreq').get();
+        const out = [];
+        for(const d of snap.docs){
+          let link = null;
+          try{ const p = await db.collection('pair').doc(d.id).get(); if(p.exists) link = p.data(); }catch(e){}
+          out.push({ id: d.id, data: d.data(), link });
+        }
+        return out;
+      },
+      joinInboxDone: id=> Promise.all([db.collection('joinreq').doc(id).delete(), db.collection('pair').doc(id).delete().catch(()=>{})]),
+      // the admin changes the service password: every other phone and computer is signed out and needs
+      // a new activation code; codes and approvals made with the old password are deleted
+      async changePw(curPw, newPw){
+        const u = auth.currentUser;
+        if(!u) throw Object.assign(new Error('not signed in'), { code:'not-signed-in' });
+        const cur = curPw || getSavedPw();
+        if(!cur) throw Object.assign(new Error('no saved service password'), { code:'no-saved-pw' });
+        await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(SERVICE_EMAIL, cur));
+        await u.updatePassword(newPw);
+        setSavedPw(newPw);
+        try{ const all = await db.collection('pair').get(); await Promise.all(all.docs.filter(x=>x.data().c).map(x=>x.ref.delete().catch(()=>{}))); }catch(e){}
+      }
+    };
+    // used by a phone that opened a registration link and isn't activated (no service password)
+    window.joinGuest = {
+      newSecret: ()=> Array.from(crypto.getRandomValues(new Uint8Array(24)), b=>CODE_ABC[b % CODE_ABC.length]).join(''),
+      pairId: k=> pairId(k),
+      submit: (pid, doc)=> db.collection('joinreq').doc(pid).set(doc),
+      // wait | rej (+reason) | ok (signed in with the service password the approval left for this phone)
+      async check(k, onOk){
+        if(!k) return { state:'wait' };
+        const id = await pairId(k);
+        let snap = null;
+        try{ snap = await db.collection('pair').doc(id).get(); }
+        catch(e){ if(e && e.code === 'permission-denied') return { state:'wait' }; throw e; }
+        if(!snap.exists) return { state:'wait' };
+        const d = snap.data();
+        if(d.rej) return { state:'rej', reason: d.reason || '' };
+        if(!d.c) return { state:'wait' };
+        const svcPw = await pairDecrypt(k, d);
+        await auth.signInWithEmailAndPassword(SERVICE_EMAIL, svcPw);
+        setSavedPw(svcPw);
+        if(onOk) onOk();
+        db.collection('pair').doc(id).delete().catch(()=>{});
+        return { state:'ok' };
+      }
     };
   });
 
@@ -4137,7 +4212,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '05-Dec-2026 A';
+const APP_VERSION = '06-Dec-2026 A';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -8613,7 +8688,7 @@ function openJoinLink(){
   wrap.innerHTML = `
     <div style="background:var(--card);border-radius:16px;max-width:420px;width:100%;max-height:94vh;overflow:auto;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center;">
       <h2 style="margin:0 0 6px;font-family:'Amiri',serif;color:var(--ink);">🔗 لينك تسجيل خادم جديد</h2>
-      <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 12px;">ابعت اللينك للخادم، يسجّل بياناته ويختار كلمة السر بنفسه، والطلب يجيلك في 🔔 توافق عليه. اللينك بيفعّل الموبايل كمان، فمش محتاج كود تفعيل لوحده.</p>
+      <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 12px;">ابعت اللينك للخادم، يسجّل بياناته ويختار كلمة السر بنفسه، والطلب يجيلك في 🔔 توافق عليه. أول ما توافق موبايله بيتفعّل لوحده، فمش محتاج كود تفعيل. وقبل الموافقة اللينك ما بيفتحش أي بيانات.</p>
       <div class="act-pw" style="display:${window.serviceActivation.hasSavedPw() ? 'none' : 'block'};">
         <p style="font-size:.8rem;color:var(--wine);margin:0 0 6px;">الجهاز ده مش حافظ باسورد الخدمة. اكتبه مرة واحدة هنا:</p>
         <input type="password" class="act-pw-in" placeholder="باسورد الخدمة" style="margin-bottom:8px;">
@@ -8668,7 +8743,7 @@ function openJoinLink(){
       auditPush({ area:'المستخدمين', action:'لينك تسجيل', target: forName || 'خادم جديد', changes:[{ f:'صالح لحد', to: joinWhen(current.exp) }] });
       clearInterval(timer);
       timer = setInterval(async ()=>{
-        try{ if(current && await window.serviceActivation.used(current.id)){ clearInterval(timer); $('.jl-link').style.opacity = '.4'; $('.act-left').textContent = ''; note.style.color = '#2f6b3a'; note.textContent = '✓ الخادم فتح اللينك. أول ما يبعت بياناته هيجيلك طلب في 🔔.'; } }catch(e){}
+        try{ if(current && await window.serviceActivation.used(current.id)){ clearInterval(timer); $('.jl-link').style.opacity = '.4'; $('.act-left').textContent = ''; note.style.color = '#2f6b3a'; note.textContent = '✓ الخادم بعت بياناته، والطلب هيجيلك في 🔔.'; } }catch(e){}
       }, 5000);
     }catch(err){
       console.error('join link failed', err);
@@ -8689,6 +8764,73 @@ function openJoinLink(){
   });
 }
 document.getElementById('joinLinkBtn').addEventListener('click', openJoinLink);
+
+/* ---- admin: change the service password (06-Dec-2026 A) ----
+   Every phone and computer keeps the service password once it's activated. Changing it signs all of
+   them out (Firebase ends their sessions), so a lost phone or a servant who left can't open the data
+   any more. The admin then activates the phones that should stay with a code / QR as usual. */
+function openServicePwChange(){
+  if(!isAdmin() || !window.serviceActivation || !window.serviceActivation.changePw) return;
+  document.getElementById('actModal')?.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'actModal';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(27,42,74,.6);display:flex;align-items:center;justify-content:center;padding:12px;direction:rtl;';
+  const gen = ()=>Array.from(crypto.getRandomValues(new Uint8Array(14)), b=>'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'[b % 55]).join('');
+  wrap.innerHTML = `
+    <div style="background:var(--card);border-radius:16px;max-width:420px;width:100%;max-height:94vh;overflow:auto;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center;">
+      <h2 style="margin:0 0 6px;font-family:'Amiri',serif;color:var(--ink);">🔑 تغيير باسورد الخدمة</h2>
+      <div style="text-align:start;font-size:.84rem;color:var(--ink-soft);background:var(--cream-dark,#efe6d0);border-radius:12px;padding:10px 12px;margin:0 0 12px;line-height:1.8;">
+        استعمله لو موبايل ضاع، أو خادم ساب الخدمة، أو حاسس إن الباسورد اتعرف.<br>
+        <b style="color:var(--wine);">كل الأجهزة هتخرج من البرنامج</b> ما عدا الجهاز ده، وكل جهاز عاوزه يفضل شغال تفعّله تاني من "📱 تفعيل جهاز جديد". أكواد التفعيل القديمة هتتلغي.
+      </div>
+      <div class="sp-cur" style="display:${window.serviceActivation.hasSavedPw() ? 'none' : 'block'};text-align:start;">
+        <label style="display:block;font-size:.82rem;font-weight:700;margin-bottom:4px;">الباسورد الحالي</label>
+        <input type="password" class="sp-cur-in" placeholder="باسورد الخدمة الحالي" style="width:100%;box-sizing:border-box;margin-bottom:10px;">
+      </div>
+      <label style="display:block;text-align:start;font-size:.82rem;font-weight:700;margin-bottom:4px;">الباسورد الجديد (١٠ حروف على الأقل)</label>
+      <div style="display:flex;gap:6px;margin-bottom:6px;"><input type="text" class="sp-new" dir="ltr" autocomplete="off" style="flex:1;min-width:0;font-weight:700;letter-spacing:1px;"><button type="button" class="ghost sp-gen" style="white-space:nowrap;">🎲 اقترح</button></div>
+      <input type="text" class="sp-new2" dir="ltr" autocomplete="off" placeholder="اكتبه تاني للتأكيد" style="width:100%;box-sizing:border-box;">
+      <p style="font-size:.76rem;color:var(--muted);margin:6px 0 10px;text-align:start;">احفظه في مكان أمين. مش هتحتاجه كتير، لأن الأجهزة بتتفعّل بالكود والـQR.</p>
+      <label style="display:flex;gap:8px;align-items:flex-start;text-align:start;font-size:.82rem;margin-bottom:10px;"><input type="checkbox" class="sp-ok" style="margin-top:4px;"><span>فاهم إن كل الأجهزة التانية هتخرج ومحتاجة تتفعّل تاني</span></label>
+      <button class="primary sp-go" style="width:100%;">غيّر الباسورد</button>
+      <div class="act-note" style="font-size:.85rem;margin-top:10px;min-height:1.2em;"></div>
+      <button class="ghost act-close" style="margin-top:8px;">إغلاق</button>
+    </div>`;
+  document.body.appendChild(wrap);
+  const $ = s=>wrap.querySelector(s);
+  const close = ()=>wrap.remove();
+  wrap.addEventListener('click', e=>{ if(e.target === wrap) close(); });
+  $('.act-close').addEventListener('click', close);
+  $('.sp-gen').addEventListener('click', ()=>{ const p = gen(); $('.sp-new').value = p; $('.sp-new2').value = p; });
+  $('.sp-go').addEventListener('click', async ()=>{
+    const note = $('.act-note'), btn = $('.sp-go');
+    const bad = t=>{ note.style.color = 'var(--wine)'; note.textContent = t; };
+    const cur = $('.sp-cur').style.display !== 'none' ? $('.sp-cur-in').value : '';
+    const nw = $('.sp-new').value.trim(), nw2 = $('.sp-new2').value.trim();
+    if($('.sp-cur').style.display !== 'none' && !cur) return bad('اكتب الباسورد الحالي.');
+    if(nw.length < 10) return bad('الباسورد الجديد لازم يبقى ١٠ حروف على الأقل. دوس "🎲 اقترح" لو عاوز.');
+    if(nw !== nw2) return bad('الباسورد والتأكيد مش زي بعض.');
+    if(!$('.sp-ok').checked) return bad('علّم إنك فاهم إن الأجهزة التانية هتخرج.');
+    btn.disabled = true; btn.textContent = 'لحظة…'; note.style.color = ''; note.textContent = '';
+    try{
+      await window.serviceActivation.changePw(cur, nw);
+      auditPush({ area:'المستخدمين', action:'تغيير باسورد الخدمة', target: 'كل الأجهزة', changes: [] });
+      note.style.color = '#2f6b3a';
+      note.innerHTML = '✓ الباسورد اتغيّر. الأجهزة التانية هتخرج خلال دقايق.<br>فعّل الأجهزة اللي عاوزها من "📱 تفعيل جهاز جديد".';
+      btn.style.display = 'none';
+    }catch(e){
+      console.error('service password change failed', e);
+      const c = e && e.code || '';
+      if(c.includes('wrong-password') || c.includes('invalid-credential') || c.includes('invalid-login')){ $('.sp-cur').style.display = 'block'; bad('الباسورد الحالي غلط.'); }
+      else if(c === 'no-saved-pw'){ $('.sp-cur').style.display = 'block'; bad('اكتب الباسورد الحالي.'); }
+      else if(c.includes('weak-password')) bad('الباسورد ده ضعيف. دوس "🎲 اقترح".');
+      else if(c.includes('too-many-requests')) bad('محاولات كتير ورا بعض، استنى شوية وجرّب تاني.');
+      else if(c.includes('network')) bad('مفيش إنترنت، اتأكد من الاتصال.');
+      else bad('مقدرناش نغيّر الباسورد: ' + (c || (e && e.message) || ''));
+    }finally{ btn.disabled = false; if(btn.textContent === 'لحظة…') btn.textContent = 'غيّر الباسورد'; }
+  });
+}
+document.getElementById('svcPwBtn').addEventListener('click', openServicePwChange);
 
 /* ---- new servant's phone: form → waiting → logged in ---- */
 let joinEditing = false, joinUnwatch = null, joinPoll = null, joinPhoto = '', joinBusy = false;
@@ -8729,11 +8871,12 @@ async function joinFinish(req){
 }
 const JOIN_TOP = `<img class="login-logo" src="" alt="شعار الكنيسة">
   <div class="app-brand brand-center"><span class="cop" lang="cop" role="img" aria-label="Ϣⲙϣⲉ"><i aria-hidden="true">Ϣ</i><i aria-hidden="true">ⲙ</i><i aria-hidden="true">ϣ</i><i aria-hidden="true">ⲉ</i></span><span class="mean">الخدمة والعبادة</span></div>`;
-function joinFillLogo(card){ const src = document.getElementById('loginLogoImg').src; const im = card.querySelector('.login-logo'); if(im){ if(src && !/\/$/.test(src)) im.src = src; else im.style.display = 'none'; } }
+function joinFillLogo(card){ const src = document.getElementById('loginLogoImg').getAttribute('src') || (document.querySelector('.halo-mark') || {}).src || ''; const im = card.querySelector('.login-logo'); if(im){ if(src && !/\/$/.test(src)) im.src = src; else im.style.display = 'none'; } }
 function joinHaveAccountBtn(card){
   card.querySelector('.jn-have').addEventListener('click', ()=>{
     const st = joinState();
     if(st && st.reqId && !confirm('لو دخلت بحساب تاني، الموبايل ده مش هيتابع طلب التسجيل بتاعك. تكمّل؟')) return;
+    if(st && st.guest){ setJoinState(null); location.reload(); return; }   // not activated: back to the activation screen
     joinStopWatch(); setJoinState(null); joinEditing = false;
     showLoginOverlay();
   });
@@ -8816,6 +8959,7 @@ async function submitJoin(prev){
   const btn = $('#jnSend');
   joinBusy = true; btn.disabled = true; btn.textContent = 'لحظة…'; err.textContent = '';
   try{
+    if(JOIN_GUEST()){ await submitJoinGuest({ name, phone, birthDate: birthStr({ day:d, month:m, year:y }), serves, pw }); return; }
     try{ await loadUsers(); }catch(e){}
     if(USERS.some(u=>joinNorm(u.name) === joinNorm(name))){ bad($('#jnName'), 'في حساب بالاسم ده بالفعل. لو ده حسابك دوس "عندي حساب بالفعل" تحت، ولو لأ كلّم المدير.'); return; }
     const st = joinState() || {};
@@ -8835,7 +8979,9 @@ async function submitJoin(prev){
     renderJoinWaiting(req);
   }catch(e2){
     console.error('join submit failed', e2);
-    err.textContent = 'الطلب ما اتبعتش. اتأكد من النت وجرّب تاني.';
+    err.textContent = JOIN_GUEST() && e2 && e2.code === 'permission-denied'
+      ? 'اللينك ده خلص وقته أو اتبعت منه طلب قبل كده. اطلب من المدير لينك جديد.'
+      : 'الطلب ما اتبعتش. اتأكد من النت وجرّب تاني.';
   }finally{ joinBusy = false; if(btn.isConnected){ btn.disabled = false; btn.textContent = prev ? 'ابعت الطلب تاني للمدير' : 'ابعت الطلب للمدير'; } }
 }
 function renderJoinWaiting(req){
@@ -8845,11 +8991,11 @@ function renderJoinWaiting(req){
     <h1>طلبك اتبعت للمدير</h1>
     <p class="jn-sub" style="line-height:1.8;">أول ما يوافق هتدخل على طول من نفس الشاشة دي.<br>تقدر تقفل البرنامج، ولما تفتحه تاني هتلاقيه.</p>
     <div class="jn-box"><b>الاسم:</b> ${escHtml(req.name)}<br><b>الموبايل:</b> <span dir="ltr">${escHtml(req.phone)}</span><br><b>اتبعت:</b> ${escHtml(joinWhen(req.at))}</div>
-    <button class="ghost jn-edit" style="width:100%;margin-top:12px;">✏️ تعديل بياناتي</button>
+    ${JOIN_GUEST() ? '<p class="jn-sub" style="margin-top:10px;font-size:.8rem;">لو محتاج تعدّل حاجة، كلّم المدير يرفض الطلب، وهتقدر تعدّل وتبعته تاني.</p>' : '<button class="ghost jn-edit" style="width:100%;margin-top:12px;">✏️ تعديل بياناتي</button>'}
     <button type="button" class="jn-link jn-have">عندي حساب بالفعل، عاوز أدخل</button>
     <div class="dev-credit"></div>`;
   joinFillLogo(card);
-  card.querySelector('.jn-edit').addEventListener('click', ()=>{ joinEditing = true; renderJoinForm(req, 'عدّل اللي محتاجه واكتب كلمة السر تاني، وابعت الطلب.'); });
+  card.querySelector('.jn-edit')?.addEventListener('click', ()=>{ joinEditing = true; renderJoinForm(req, 'عدّل اللي محتاجه واكتب كلمة السر تاني، وابعت الطلب.'); });
   joinHaveAccountBtn(card);
 }
 function renderJoinRejected(req){
@@ -8864,6 +9010,85 @@ function renderJoinRejected(req){
   joinFillLogo(card);
   card.querySelector('.jn-edit').addEventListener('click', ()=>{ joinEditing = true; renderJoinForm(req, ''); });
   joinHaveAccountBtn(card);
+}
+
+/* ---- registration on a phone that isn't activated (06-Dec-2026 A) ----
+   The link no longer gives the new phone the service password. The phone sends its form to
+   joinreq/<id of the link> (the only thing Firestore lets a not-signed-in phone write, and only while
+   the link is valid, once), with a random secret of its own (k) and its hash (rid). Any signed-in phone
+   moves it into the shared requests list and rings the admin's 🔔. Approving puts the service password
+   in pair/<rid>, encrypted with k, so only that phone can open it, and only after approval. A rejection
+   leaves the reason in pair/<rid> instead, and that lets the phone send a corrected request. */
+function JOIN_GUEST(){ const st = joinState(); return !!(st && st.guest); }
+let joinGuestPoll = null;
+window.joinGuestStart = async function(quiet){
+  const st = joinState();
+  if(!st || !st.guest){ clearInterval(joinGuestPoll); joinGuestPoll = null; return; }
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.getElementById('loginFormCard').style.display = 'none';
+  document.getElementById('loadErrorCard').style.display = 'none';
+  document.getElementById('joinCard').style.display = 'block';
+  if(!st.rid){
+    if(!quiet && !(joinEditing && document.querySelector('#joinCard .jn-form'))) renderJoinForm(null, st.exp && st.exp < Date.now() ? 'اللينك ده خلص وقته. اطلب من المدير لينك جديد.' : '');
+    return;
+  }
+  let r;
+  try{ r = await window.joinGuest.check(st.k, ()=>setJoinState({ for: st.for || '', by: st.by || '', at: st.at || Date.now(), reqId: st.reqId })); }
+  catch(e){ console.error('join check failed', e); r = { state:'wait' }; }
+  if(r.state === 'ok'){ clearInterval(joinGuestPoll); joinGuestPoll = null; return; }   // signed in now: the app opens and logs in by itself
+  if(!joinGuestPoll) joinGuestPoll = setInterval(()=>window.joinGuestStart(true), 20000);
+  if(joinEditing) return;
+  const shown = Object.assign({}, st.sent || {}, { reason: r.reason || '' });
+  if(r.state === 'rej'){
+    if(!st.rej){ st.rej = 1; setJoinState(st); }
+    if(!(quiet && document.querySelector('#joinCard .jn-reason, #joinCard .jn-edit'))) renderJoinRejected(shown);
+  } else if(!(quiet && document.querySelector('#joinCard .jn-box'))) renderJoinWaiting(shown);
+};
+async function submitJoinGuest(f){
+  const st = joinState();
+  const pid = st.rej && st.rid ? st.rid : st.pid;   // a rejection lets the phone send again
+  const id = 'j_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  const salt = b64u(randomBytes(16));
+  const k = window.joinGuest.newSecret(), rid = await window.joinGuest.pairId(k);
+  const req = { id, name: f.name, phone: f.phone, birthDate: f.birthDate, serves: f.serves, photo: joinPhoto,
+    pwHash: await hashPassword(f.pw, salt), pwSalt: salt, for: st.for || '', linkBy: st.by || '', at: Date.now(), status: 'pending', k, rid };
+  await window.joinGuest.submit(pid, req);
+  Object.assign(st, { k, rid, reqId: id, rej: 0, sent: { id, name: f.name, phone: f.phone, birthDate: f.birthDate, serves: f.serves, photo: joinPhoto, at: req.at } });
+  setJoinState(st);
+  joinEditing = false;
+  renderJoinWaiting(st.sent);
+  window.joinGuestStart(true);
+}
+// any signed-in phone moves requests from joinreq into the shared list and rings the admin
+let joinImporting = false;
+async function joinImportInbox(){
+  if(joinImporting || !window.serviceActivation || !window.serviceActivation.joinInbox) return;
+  joinImporting = true;
+  try{
+    const inbox = await window.serviceActivation.joinInbox();
+    for(const it of inbox){
+      const d = it.data || {}, link = it.link || {};
+      const good = typeof d.name === 'string' && d.name.trim() && typeof d.pwHash === 'string' && typeof d.k === 'string' && typeof d.rid === 'string';
+      if(good){
+        const id = /^j_[a-z0-9]{4,24}$/.test(d.id || '') ? d.id : 'j_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+        const s80 = v=>String(v || '').replace(/\s+/g,' ').trim().slice(0, 80);
+        const req = { id, name: s80(d.name), phone: String(d.phone || '').replace(/[^\d+]/g,'').slice(0, 20), birthDate: String(d.birthDate || '').slice(0, 12),
+          serves: (Array.isArray(d.serves) ? d.serves : []).filter(g=>GROUPS.some(x=>x.id === g)),
+          photo: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(d.photo || '') ? d.photo : '',
+          pwHash: String(d.pwHash).slice(0, 100), pwSalt: String(d.pwSalt || '').slice(0, 100),
+          for: s80(link.rej ? d.for : (link.for !== undefined ? link.for : d.for)), linkBy: s80(link.rej ? d.linkBy : (link.by !== undefined ? link.by : d.linkBy)),
+          at: Date.now(), status: 'pending', k: d.k, rid: d.rid, guest: true };
+        await joinUpdate(list=>{ list = list.filter(r=>r.id !== id); list.push(req); return list; });
+        try{
+          await window.storage.alertSend('join_' + id, { by: req.name, role: '', to: 'admin', kind: 'join', joinId: id, user: req.name, at: Date.now(),
+            text: '👤 ' + (link.rej ? 'طلب تسجيل اتعدّل واتبعت تاني من ' : 'طلب تسجيل جديد من ') + req.name + (req.for && joinNorm(req.for) !== joinNorm(req.name) ? ' (اللينك اتعمل لـ "' + req.for + '")' : '') + '\nمستني موافقتك.' });
+        }catch(e){ console.error('join alert failed', e); }
+      }
+      await window.serviceActivation.joinInboxDone(it.id);
+    }
+    if(inbox.length){ try{ renderJoinPending(true); }catch(e){} }
+  }catch(e){ console.error('join inbox failed', e); }
+  finally{ joinImporting = false; }
 }
 
 /* ---- admin: pending list on the users screen + review window ---- */
@@ -8948,6 +9173,11 @@ async function openJoinReview(id){
     if(picked === 'program' || picked === 'tenmin' || picked === 'hymns' || role !== 'user') allowedGroups = GROUPS.map(g=>g.id);
     if(role === 'user' && !allowedGroups.length){ note.style.color = 'var(--wine)'; note.textContent = 'اختار اجتماع واحد على الأقل يشوفه.'; return; }
     if((picked === 'admin' || picked === 'supervisor') && !confirm(`متأكد إنك عاوز تخلّي ${req.name} ${picked === 'admin' ? 'مدير' : 'مشرف'}؟`)) return;
+    let typedSvc = '';
+    if(req.guest && !window.serviceActivation.hasSavedPw()){
+      typedSvc = prompt('الجهاز ده مش حافظ باسورد الخدمة. اكتبه مرة واحدة عشان موبايل الخادم يتفعّل:', '') || '';
+      if(!typedSvc) return;
+    }
     busy(true); note.style.color = ''; note.textContent = 'لحظة…';
     try{
       const fresh = (await joinLoad()).find(r=>r.id === id);
@@ -8955,6 +9185,16 @@ async function openJoinReview(id){
       Object.assign(req, fresh);
       try{ await loadUsers(); }catch(e){}
       if(USERS.some(u=>joinNorm(u.name) === joinNorm(req.name))){ note.style.color = 'var(--wine)'; note.textContent = 'في مستخدم بنفس الاسم بالفعل. ارفض الطلب واطلب منه يكتب اسمه بشكل مختلف.'; return; }
+      // a phone that registered without the service password gets it now, encrypted for that phone only
+      if(req.guest){
+        try{ await window.serviceActivation.joinResult(req.rid, req.k, true, '', typedSvc); }
+        catch(e){
+          const c = e && e.code || '';
+          note.style.color = 'var(--wine)';
+          note.textContent = (c.includes('wrong-password') || c.includes('invalid-credential') || c.includes('invalid-login')) ? 'باسورد الخدمة غلط.' : 'مقدرناش نفعّل موبايله. اتأكد من النت وجرّب تاني.';
+          return;
+        }
+      }
       const nu = { name: req.name, role, allowedGroups, addedBy: currentUser ? currentUser.name : '—', addedAt: todayStr(),
         pwHash: req.pwHash, pwSalt: req.pwSalt, pwSetAt: new Date().toISOString(), photo: req.photo, joinId: req.id };
       if(PERM_PRESETS[picked]) nu.perms = PERM_PRESETS[picked]();
@@ -8991,7 +9231,7 @@ async function openJoinReview(id){
         const cutoff = Date.now() - 30 * 86400000;
         list = list.filter(r=>r.status === 'pending' || (r.decidedAt || r.at || 0) > cutoff);
         const r = list.find(x=>x.id === id);
-        if(r){ r.status = 'approved'; r.decidedBy = currentUser ? currentUser.name : ''; r.decidedAt = Date.now(); delete r.pwHash; delete r.pwSalt; delete r.photo; }
+        if(r){ r.status = 'approved'; r.decidedBy = currentUser ? currentUser.name : ''; r.decidedAt = Date.now(); delete r.pwHash; delete r.pwSalt; delete r.photo; delete r.k; }
         return list;
       });
       try{ await window.storage.chatDelete('join_' + id); }catch(e){}
@@ -9008,9 +9248,10 @@ async function openJoinReview(id){
     if(reason === null) return;
     busy(true); note.style.color = ''; note.textContent = 'لحظة…';
     try{
+      if(req.guest) await window.serviceActivation.joinResult(req.rid, req.k, false, reason.trim());
       await joinUpdate(list=>{
         const r = list.find(x=>x.id === id);
-        if(r && r.status === 'pending'){ r.status = 'rejected'; r.reason = reason.trim(); r.decidedBy = currentUser ? currentUser.name : ''; r.decidedAt = Date.now(); delete r.pwHash; delete r.pwSalt; }
+        if(r && r.status === 'pending'){ r.status = 'rejected'; r.reason = reason.trim(); r.decidedBy = currentUser ? currentUser.name : ''; r.decidedAt = Date.now(); delete r.pwHash; delete r.pwSalt; delete r.k; }
         return list;
       });
       try{ await window.storage.chatDelete('join_' + id); }catch(e){}
@@ -12328,6 +12569,7 @@ async function init(){
   }
 
   APP_READY = true;
+  setTimeout(joinImportInbox, 2500); setInterval(joinImportInbox, 90000);
   if(joinState()){ showJoinScreen(); return; }
   const personal = await getPersonalLogin();
   // closing the app doesn't stop the 3-minute auto-logout: after that the password (or face) is needed again,
@@ -12854,6 +13096,8 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n56', d: '06-Dec-2026', admin: true, text: '🔑 زرار جديد في الإعدادات ← المستخدمين: "تغيير باسورد الخدمة". استعمله لو موبايل ضاع أو خادم ساب الخدمة: كل الأجهزة بتخرج من البرنامج ما عدا جهازك، وتفعّل اللي عاوزه تاني بالكود أو الـQR. ودوس "🎲 اقترح" يديك باسورد قوي.' },
+  { id: 'n55', d: '06-Dec-2026', admin: true, text: '🔒 لينك التسجيل بقى أأمن: الموبايل اللي بيفتح اللينك بيبعت بياناته بس، ومش بيوصل لأي بيانات في البرنامج غير بعد ما توافق. لو رفضت الطلب، ما بياخدش أي حاجة. والطلب بيجيلك في 🔔 زي الأول.' },
   { id: 'n54', d: '05-Dec-2026', text: '✨ أرضية البرنامج بقى فيها علامة Pinshti المائية: أختام صغيرة فيها حرف Ⲡ القبطي والصليب القبطي، بلون دهبي خفيف في الغامق وبني دهبي في الفاتح. بتبان بس في الأرضية بين الكروت، ومش بتغطي على أي كلام.' },
   { id: 'n53', d: '29-Nov-2026', text: '📖 شاشة الترانيم بقت بشكل كتاب الترانيم المطبوع: غلاف الكتاب في أول الشاشة، وصفحة الترنيمة بنفس ورق الكتاب والاسطوانات ومفتاح الصول، والعنوان و"القرار" بالأحمر، وكل سطر متقسم على عمودين. ووضع العرض بقى على مقاس التلفزيون بنفس شكل الكتاب: بيملا الشاشة، والكلام جوه الإطار الآمن علشان التلفزيون مايقصّش منه، والحروف كبيرة على قد الشاشة. ولو عاوز الخلفية الغامقة القديمة دوس 📖 / 🌙.' },
   { id: 'n52', d: '29-Nov-2026', text: '🎶 شاشة الترانيم اتجددت بشكل جديد (عنابي ودهبي وأرضية فيها نوتة موسيقية)، والأقسام كلها بقت ظاهرة دواير، وفيه "ترنيمة النهارده". وفيه تبويب جديد "ترانيم الاجتماع": لكل اجتماع (الجمعة والأحد أو أي يوم تاني) قايمة ترانيم مترتبة، ودوس "📺 صلّي بيهم كلهم ورا بعض" تتعرض واحدة ورا التانية والقايمة باينة فوق. المدير والمشرف و"خادم الترانيم" بس اللي يجهّزوا القوايم (من الترنيمة دوس "➕ للاجتماع")، والباقي يشوفوها ويعرضوها. وفيه نوع مستخدم جديد "خادم الترانيم" بيشوف لوحة المعلومات والترانيم بس.' },
