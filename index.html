@@ -2121,6 +2121,11 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
 .hdr-one::before{content:"";position:absolute;inset:7px;border:1px solid rgba(233,207,122,.28);border-radius:16px;pointer-events:none;z-index:0;}
 .hdr-one > .verse-ticker{position:relative !important;top:auto !important;z-index:1;margin:0 !important;border:0 !important;outline:none !important;border-radius:0 !important;box-shadow:none !important;
   background:linear-gradient(90deg,transparent,rgba(233,207,122,.10),transparent) !important;border-bottom:1px solid rgba(233,207,122,.28) !important;padding:11px 24px 9px !important;min-height:0 !important;color:#f3dc8e;text-shadow:0 1px 3px rgba(0,0,0,.35);}
+/* 16-Dec-2026 D: verse strip = burgundy inside a gold frame (user asked) */
+.hdr-one > .verse-ticker{margin:10px 10px 0 !important;border-radius:12px !important;border:2px solid #C9A227 !important;outline:1px solid rgba(232,200,90,.75) !important;outline-offset:-6px;
+  background:linear-gradient(90deg,#4a0d1c 0%,#6e1628 30%,#8a2236 50%,#6e1628 70%,#4a0d1c 100%) !important;color:#fff7e3;text-shadow:0 1px 3px rgba(0,0,0,.6);
+  box-shadow:0 0 0 1px rgba(138,109,18,.85),0 4px 12px rgba(0,0,0,.3) !important;padding:11px 22px 10px !important;}
+@media (max-width:760px){ .hdr-one > .verse-ticker{margin:7px 7px 0 !important;border-radius:10px !important;padding:7px 14px 6px !important;outline-offset:-5px;} }
 .hdr-one > header{margin:0 !important;border:0 !important;outline:none !important;box-shadow:none !important;background:none !important;border-radius:0 !important;overflow:visible;padding:16px 30px 14px !important;}
 .hdr-one > header::after{display:none;}
 .hdr-one > .welcome-banner{position:relative;z-index:1;margin:0 14px 13px !important;border-radius:14px !important;border:1px solid rgba(27,36,64,.4) !important;outline:none !important;box-shadow:inset 0 1px 0 rgba(255,250,235,.5),0 4px 12px rgba(0,0,0,.22) !important;}
@@ -4317,7 +4322,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '16-Dec-2026 C';
+const APP_VERSION = '16-Dec-2026 D';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -13358,6 +13363,7 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n66', d: '16-Dec-2026', text: '🍷 شريط الآية اللي فوق بقى أرضيته نبيتي جوه إطار دهبي.' },
   { id: 'n65', d: '16-Dec-2026', text: '💬 زرار "واتساب" في صورة المشاركة على الكمبيوتر بقى يفتح قايمة المشاركة بتاعة ويندوز على طول: تختار منها WhatsApp والمحادثة والصورة تتبعت من غير Ctrl+V.' },
   { id: 'n64', d: '16-Dec-2026', text: '✨ الجزء اللي فوق بقى بطاقة واحدة شيك: الآية، واللوجو واسم الاجتماع وصورتك، وتحتهم شريط ذهبي فيه التحية والساعة والتاريخ والجو والجرس والخروج. ولما تنزل في الصفحة بيظهر فوق شريط صغير ثابت فيه الاسم والساعة وصورتك والجرس.' },
   { id: 'n63', d: '16-Dec-2026', text: '💬 في صورة المشاركة (قصة اليوم، القراءات، النوتة، الترانيم) زرار أخضر جديد "واتساب". على الكمبيوتر بينسخ الصورة ويفتح واتساب، تختار المحادثة وتدوس Ctrl+V وبعدين إرسال. وعلى الموبايل بيفتح قايمة المشاركة على طول واختار منها واتساب.' },
