@@ -4317,7 +4317,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '16-Dec-2026 B';
+const APP_VERSION = '16-Dec-2026 C';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -12512,6 +12512,9 @@ function openPhotoViewer(src, name, opts){
     <div class="pv-msg"></div>`;
   document.body.appendChild(v);
   const msg = v.querySelector('.pv-msg');
+  // the share file is made ahead of time, so the share list opens straight from the tap
+  let waFile = null;
+  if(opts.wa) photoToPngBlob(src).then(b=>{ waFile = new File([b], fileName, { type:'image/png' }); }).catch(()=>{});
   const close = ()=>{ v.remove(); document.removeEventListener('keydown', onKey); };
   const onKey = e=>{ if(e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
@@ -12545,7 +12548,18 @@ function openPhotoViewer(src, name, opts){
       }catch(e){ if(e && e.name !== 'AbortError') msg.textContent = 'تعذّرت المشاركة على هذا الجهاز. يُرجى استخدام «حفظ الصورة» ثم إرسالها من الصور.'; }
       return;
     }
-    // computer: copy the picture (right away, while the click still counts), then open WhatsApp
+    // computer: the system share list first (on Windows it lists the WhatsApp app, which sends the picture itself)
+    try{
+      const file = waFile || new File([await photoToPngBlob(src)], fileName, { type:'image/png' });
+      if(navigator.share && (!navigator.canShare || navigator.canShare({ files:[file] }))){
+        await navigator.share({ files:[file] });
+        msg.textContent = 'تمام ✓';
+        return;
+      }
+    }catch(e){
+      if(e && e.name === 'AbortError') return;
+    }
+    // no share list here: copy the picture, then open WhatsApp
     // with a chat list; the person picks the chat and pastes
     const paste = '\u2066' + (/Mac/i.test(navigator.platform || navigator.userAgent) ? '⌘+V' : 'Ctrl+V') + '\u2069';
     let copied = false;
@@ -13344,6 +13358,7 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n65', d: '16-Dec-2026', text: '💬 زرار "واتساب" في صورة المشاركة على الكمبيوتر بقى يفتح قايمة المشاركة بتاعة ويندوز على طول: تختار منها WhatsApp والمحادثة والصورة تتبعت من غير Ctrl+V.' },
   { id: 'n64', d: '16-Dec-2026', text: '✨ الجزء اللي فوق بقى بطاقة واحدة شيك: الآية، واللوجو واسم الاجتماع وصورتك، وتحتهم شريط ذهبي فيه التحية والساعة والتاريخ والجو والجرس والخروج. ولما تنزل في الصفحة بيظهر فوق شريط صغير ثابت فيه الاسم والساعة وصورتك والجرس.' },
   { id: 'n63', d: '16-Dec-2026', text: '💬 في صورة المشاركة (قصة اليوم، القراءات، النوتة، الترانيم) زرار أخضر جديد "واتساب". على الكمبيوتر بينسخ الصورة ويفتح واتساب، تختار المحادثة وتدوس Ctrl+V وبعدين إرسال. وعلى الموبايل بيفتح قايمة المشاركة على طول واختار منها واتساب.' },
   { id: 'n62', d: '15-Dec-2026', admin: true, text: '🖨️ في "طباعة البيانات" بقى فيه اختيار "⚠️ من غير اجتماع"، علشان تطبع الناس اللي لسه متحطوش في اجتماع.' },
