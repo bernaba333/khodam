@@ -2110,6 +2110,73 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
   .rp-ring svg{width:72px;height:72px;}
   .rp-ring .s{font-size:.68rem;}
 }
+
+/* ===== one header (16-Dec-2026): verse + logo/title/photo + gold greeting bar in ONE framed card;
+   after scrolling past it, a compact bar (.hdr-mini) slides in at the top ===== */
+:root{--mini-h:62px;}
+@media (max-width:760px){:root{--mini-h:54px;}}
+.hdr-one{position:relative;margin:0 0 14px;border-radius:22px;overflow:hidden;color:#fdf8ec;
+  background:radial-gradient(120% 140% at 50% -20%,rgba(233,207,122,.16),transparent 55%),linear-gradient(160deg,var(--brand-2) 0%,var(--brand) 55%,#121a33 100%);
+  border:1.5px solid rgba(233,207,122,.85);box-shadow:0 0 0 4px var(--cream),0 0 0 5.5px rgba(201,162,39,.5),0 16px 36px rgba(14,22,48,.35);}
+.hdr-one::before{content:"";position:absolute;inset:7px;border:1px solid rgba(233,207,122,.28);border-radius:16px;pointer-events:none;z-index:0;}
+.hdr-one > .verse-ticker{position:relative !important;top:auto !important;z-index:1;margin:0 !important;border:0 !important;outline:none !important;border-radius:0 !important;box-shadow:none !important;
+  background:linear-gradient(90deg,transparent,rgba(233,207,122,.10),transparent) !important;border-bottom:1px solid rgba(233,207,122,.28) !important;padding:11px 24px 9px !important;min-height:0 !important;color:#f3dc8e;text-shadow:0 1px 3px rgba(0,0,0,.35);}
+.hdr-one > header{margin:0 !important;border:0 !important;outline:none !important;box-shadow:none !important;background:none !important;border-radius:0 !important;overflow:visible;padding:16px 30px 14px !important;}
+.hdr-one > header::after{display:none;}
+.hdr-one > .welcome-banner{position:relative;z-index:1;margin:0 14px 13px !important;border-radius:14px !important;border:1px solid rgba(27,36,64,.4) !important;outline:none !important;box-shadow:inset 0 1px 0 rgba(255,250,235,.5),0 4px 12px rgba(0,0,0,.22) !important;}
+@media (min-width:761px){
+  nav.tabs{top:calc(8px + var(--mini-h) + 6px) !important;}
+}
+@media (max-width:760px){
+  .hdr-one{border-radius:16px;margin-bottom:10px;box-shadow:0 0 0 3px var(--cream),0 0 0 4px rgba(201,162,39,.45),0 10px 24px rgba(14,22,48,.3);}
+  .hdr-one::before{inset:5px;border-radius:12px;}
+  .hdr-one > .verse-ticker{padding:7px 14px 6px !important;}
+  .hdr-one > header{padding:12px 12px 10px !important;}
+  .hdr-one > .welcome-banner{margin:0 8px 8px !important;border-radius:11px !important;}
+  .hdr-one .wb-mid{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 8px;}
+  .hdr-one #copticDate{order:3;flex-basis:100%;}
+}
+/* compact bar */
+.hdr-mini{position:fixed;z-index:400;top:calc(6px + env(safe-area-inset-top,0px));left:50%;width:min(944px,calc(100% - 16px));height:var(--mini-h);box-sizing:border-box;
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;align-items:center;gap:14px;padding:0 10px 0 14px;direction:rtl;
+  border-radius:16px;color:#fdf8ec;background:linear-gradient(160deg,var(--brand-2),var(--brand) 60%,#121a33);
+  border:1.5px solid rgba(233,207,122,.85);box-shadow:0 0 0 3px var(--cream),0 0 0 4px rgba(201,162,39,.45),0 -14px 0 8px var(--cream),0 10px 26px rgba(14,22,48,.35);
+  transform:translate(-50%,calc(-100% - 20px));opacity:0;visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.3,1),opacity .25s,visibility 0s .32s;}
+.hdr-mini.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.3,1),opacity .25s;}
+.hdr-mini button{font-family:inherit;margin:0;}
+.hm-brand{display:flex;align-items:center;gap:10px;min-width:0;background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:start;}
+.hm-logo{width:44px;height:44px;flex:none;border-radius:50%;object-fit:contain;background:#fdf8ec;padding:1px;box-shadow:0 0 0 2px var(--gold),0 0 0 4px rgba(201,162,39,.3);}
+.hm-t{display:flex;flex-direction:column;min-width:0;line-height:1.25;}
+.hm-cop{font-family:'Noto Sans Coptic','Antinoou','Segoe UI Historic','Segoe UI Symbol',sans-serif;color:#e9cf7a;font-size:.8rem;font-weight:700;letter-spacing:1px;direction:ltr;align-self:flex-start;}
+.hm-title{font-family:'Amiri',serif;font-weight:700;font-size:1.12rem;color:#fbf3dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hm-time{display:flex;flex-direction:column;align-items:center;line-height:1.2;padding:0 14px;border-inline:1px solid rgba(233,207,122,.3);}
+.hm-clock{font-family:'Cairo',sans-serif;font-weight:900;font-size:1.05rem;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;letter-spacing:.03em;}
+.hm-date{font-size:.72rem;font-weight:700;color:#e9dcb6;white-space:nowrap;}
+.hm-wx{font-size:.8rem;font-weight:800;color:#e9dcb6;white-space:nowrap;}
+.hm-wx:empty{display:none;}
+.hm-me{display:inline-flex;}
+.hm-me .avatar,.hm-me img{width:40px !important;height:40px !important;font-size:14px !important;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--gold);}
+.hm-act{display:flex;gap:6px;}
+.hm-ib{position:relative;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+  border:1.5px solid rgba(233,207,122,.7);background:rgba(255,255,255,.07);color:#f3dc8e;}
+.hm-ib:hover{background:rgba(255,255,255,.16);}
+.hm-ib[hidden]{display:none;}
+.hm-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#d64545;color:#fff;font-size:.62rem;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.hm-badge:empty{display:none;}
+@media (max-width:760px){
+  .hdr-mini{width:calc(100% - 12px);gap:8px;padding:0 6px 0 8px;border-radius:13px;grid-template-columns:minmax(0,1fr) auto auto auto;}
+  .hm-logo{width:36px;height:36px;}
+  .hm-cop{display:none;}
+  .hm-title{font-size:.95rem;}
+  .hm-time{padding:0 8px;border-inline-end:0;}
+  .hm-date,.hm-wx,.hm-out{display:none !important;}
+  .hm-clock{font-size:.9rem;}
+  .hm-me .avatar,.hm-me img{width:34px !important;height:34px !important;}
+  .hm-ib{width:30px;height:30px;}
+}
+@media (max-width:380px){ .hm-me{display:none;} }
+@media print{ .hdr-mini{display:none !important;} .hdr-one{display:none !important;} }
+@media (prefers-reduced-motion:reduce){ .hdr-mini,.hdr-mini.show{transition:none;} }
 </style>
 </head>
 <body>
@@ -2137,7 +2204,18 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
 </div>
 <div class="wrap">
 
+<div class="hdr-mini" id="hdrMini" aria-hidden="true">
+  <button type="button" class="hm-brand" id="hmTop" title="أعلى الصفحة" tabindex="-1"><img class="hm-logo" id="hmLogo" alt=""><span class="hm-t"><span class="hm-cop" lang="cop">Ϣⲙϣⲉ</span><span class="hm-title" id="hmTitle"></span></span></button>
+  <div class="hm-time"><span class="hm-clock" id="hmClock"></span><span class="hm-date" id="hmDate"></span></div>
+  <span class="hm-wx" id="hmWx"></span>
+  <span class="hm-me" id="hmMe"></span>
+  <div class="hm-act">
+    <button type="button" class="hm-ib" id="hmBell" title="التنبيهات" tabindex="-1"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="hm-badge" id="hmBadge"></span></button>
+    <button type="button" class="hm-ib hm-out" id="hmOut" title="خروج" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
+  </div>
+</div>
 <div class="sticky-top-bar">
+<div class="hdr-one" id="hdrOne">
 <div class="verse-ticker" id="verseTicker">
   <div class="verse-current" id="verseCurrent"></div>
 </div>
@@ -2173,6 +2251,7 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
       <button class="ghost" id="mySettingsBtn" title="إعداداتي" aria-label="إعداداتي" style="display:none;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2 1.2M17.8 15.3l2 1.2M4.2 16.5l2-1.2M17.8 8.7l2-1.2"/></svg></button>
       <button class="ghost" id="logoutBtn" title="خروج" aria-label="خروج"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg><span>خروج</span></button>
   </div>
+</div>
 </div>
 <nav class="tabs">
   <button data-tab="dashboard" class="active">لوحة المعلومات</button>
@@ -4238,7 +4317,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '15-Dec-2026 B';
+const APP_VERSION = '16-Dec-2026 B';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -8210,15 +8289,57 @@ function copticDateStr(d){
   const upd = ()=>{
     const root = document.documentElement.style;
     if(window.innerWidth > 760 && verse && tabs){
-      root.setProperty('--verse-h', verse.offsetHeight + 'px');
-      root.setProperty('--sticky-h', (8 + verse.offsetHeight + 6 + tabs.offsetHeight) + 'px');
-    } else root.setProperty('--sticky-h', bar.offsetHeight + 'px');
+      const mh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mini-h')) || 62;
+      root.setProperty('--verse-h', mh + 'px');
+      root.setProperty('--sticky-h', (8 + mh + 6 + tabs.offsetHeight) + 'px');
+    } else root.setProperty('--sticky-h', (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mini-h')) || 54) + 'px');
   };
   const ro = new ResizeObserver(upd);
   [bar, verse, tabs].forEach(el=>{ if(el) ro.observe(el); });
   window.addEventListener('resize', upd);
 })();
 
+
+// one header: compact bar that appears once the big header card has scrolled out of view
+(function hdrMiniInit(){
+  const mini = document.getElementById('hdrMini'), card = document.getElementById('hdrOne');
+  if(!mini || !card) return;
+  const $ = id=>document.getElementById(id);
+  const banner = $('welcomeBanner');
+  const logged = ()=> banner && banner.style.display !== 'none' && banner.offsetParent !== null;
+  const sync = ()=>{
+    const h1 = document.querySelector('header h1'), halo = document.querySelector('.halo-mark');
+    if(h1 && $('hmTitle').textContent !== h1.textContent.trim()) $('hmTitle').textContent = h1.textContent.trim();
+    if(halo && $('hmLogo').getAttribute('src') !== halo.getAttribute('src')) $('hmLogo').setAttribute('src', halo.getAttribute('src'));
+    $('hmClock').textContent = ($('liveClock').textContent || '').replace(/:\d\d(?=\s*[AP]M)/, '');
+    const cd = $('copticDate').textContent || '';
+    const parts = cd.split('—');
+    $('hmDate').textContent = parts.length > 1 ? parts[0].replace(/\s*\d{4}\s*$/, '').trim() + ' · ' + parts[1].replace(/\s*\d{4}\s*ش\s*$/, '').trim() : cd;
+    const wx = $('weatherLine');
+    $('hmWx').textContent = (wx && wx.style.display !== 'none') ? (((wx.querySelector('.wx-emoji') || {}).textContent || '') + ' ' + ((wx.querySelector('.wx-t') || {}).textContent || '')).trim() : '';
+    const bell = $('alertBellBtn'), badge = $('alertBellBadge');
+    $('hmBell').hidden = !bell || bell.style.display === 'none';
+    $('hmBadge').textContent = (badge && badge.style.display !== 'none') ? (badge.textContent || '') : '';
+    const av = $('userAvatar'), me = $('hmMe'), first = av && av.firstElementChild;
+    const key = first ? (first.getAttribute('src') || first.textContent || '') : '';
+    if(me.dataset.k !== key){ me.dataset.k = key; me.textContent = ''; if(first) me.appendChild(first.cloneNode(true)); }
+  };
+  let shown = false;
+  const check = ()=>{
+    const r = card.getBoundingClientRect();
+    const want = logged() && r.height > 0 && r.bottom < (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mini-h')) || 60) + 12;
+    if(want !== shown){ shown = want; mini.classList.toggle('show', want); mini.setAttribute('aria-hidden', want ? 'false' : 'true');
+      mini.querySelectorAll('button').forEach(b=>b.tabIndex = want ? 0 : -1); if(want) sync(); }
+  };
+  window.addEventListener('scroll', check, { passive:true });
+  window.addEventListener('resize', check);
+  setInterval(()=>{ check(); if(shown) sync(); }, 1000);
+  $('hmTop').addEventListener('click', ()=> window.scrollTo({ top:0, behavior:'smooth' }));
+  $('hmBell').addEventListener('click', ()=>{ const b = $('alertBellBtn'); if(b) b.click(); });
+  $('hmOut').addEventListener('click', ()=>{ const b = $('logoutBtn'); if(b) b.click(); });
+  const me = $('hmMe'); me.title = 'أعلى الصفحة'; me.style.cursor = 'pointer';
+  me.addEventListener('click', ()=> window.scrollTo({ top:0, behavior:'smooth' }));
+})();
 let liveClockInterval = null;
 // weather (Open-Meteo, free, no key) for where the device is (asked once; Cairo if refused); cached 30 min
 const WX_DEFAULT = { name: 'القاهرة', lat: 30.0444, lon: 31.2357 };
@@ -13223,6 +13344,7 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n64', d: '16-Dec-2026', text: '✨ الجزء اللي فوق بقى بطاقة واحدة شيك: الآية، واللوجو واسم الاجتماع وصورتك، وتحتهم شريط ذهبي فيه التحية والساعة والتاريخ والجو والجرس والخروج. ولما تنزل في الصفحة بيظهر فوق شريط صغير ثابت فيه الاسم والساعة وصورتك والجرس.' },
   { id: 'n63', d: '16-Dec-2026', text: '💬 في صورة المشاركة (قصة اليوم، القراءات، النوتة، الترانيم) زرار أخضر جديد "واتساب". على الكمبيوتر بينسخ الصورة ويفتح واتساب، تختار المحادثة وتدوس Ctrl+V وبعدين إرسال. وعلى الموبايل بيفتح قايمة المشاركة على طول واختار منها واتساب.' },
   { id: 'n62', d: '15-Dec-2026', admin: true, text: '🖨️ في "طباعة البيانات" بقى فيه اختيار "⚠️ من غير اجتماع"، علشان تطبع الناس اللي لسه متحطوش في اجتماع.' },
   { id: 'n61', d: '15-Dec-2026', text: '🎂 لما تدوس على اسم في "أعياد الميلاد الجاية" بيفتحلك بياناته في شاشة الخدام على طول.' },
