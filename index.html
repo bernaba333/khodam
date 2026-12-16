@@ -643,6 +643,34 @@ img.zoomable{cursor:zoom-in;}
 #photoViewer .pv-wa:hover{background:#1ebe5b;}
 #photoViewer .pv-wa svg{width:20px;height:20px;flex:none;}
 #photoViewer ~ #afqSheet{z-index:9600;}
+/* 16-Dec-2026 E: share picture = one cream card (picture, big WhatsApp button, 3 small buttons) + steps after WhatsApp */
+#photoViewer .pv-sheet{position:relative;width:min(94vw,460px);max-height:calc(100vh - 24px);overflow:auto;background:#fdf8ec;border-radius:20px;padding:16px 16px 14px;box-sizing:border-box;
+  box-shadow:0 0 0 2px #c9a227,0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:10px;color:#1b2440;}
+#photoViewer .pv-sheet .pv-name{color:#1b2440;font-size:1.05rem;padding:0 40px;line-height:1.5;}
+#photoViewer .pv-sheet img{max-width:100%;max-height:52vh;width:auto;height:auto;border-radius:8px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2);}
+#photoViewer .pv-x{position:absolute;top:10px;left:10px;width:36px;height:36px;min-height:0;padding:0;margin:0;border-radius:50%;border:0;background:#efe6cf;color:#1b2440;font-size:1rem;font-weight:700;cursor:pointer;line-height:36px;}
+#photoViewer .pv-x:hover{background:#e5d8b5;}
+#photoViewer .pv-sheet .pv-wa{width:100%;justify-content:center;font-size:1.1rem;padding:12px;border-radius:14px;margin:4px 0 0;}
+#photoViewer .pv-wa svg path{fill:#fff;}
+#photoViewer .pv-sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;width:100%;}
+#photoViewer .pv-sec button{margin:0;background:#fff;background-image:none;border:1.5px solid #d9c891;border-radius:12px;padding:7px 4px;color:#1b2440;font-weight:700;font-size:.9rem;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;}
+#photoViewer .pv-sec button span{font-size:1.25rem;line-height:1.2;}
+#photoViewer .pv-sec button:hover{background:#fbf3dc;}
+#photoViewer .pv-sheet .pv-msg{color:#0f6b34;font-weight:700;}
+#photoViewer .pv-steps{width:100%;display:flex;flex-direction:column;}
+#photoViewer .pv-steps[hidden],#photoViewer .pv-main[hidden]{display:none;}
+#photoViewer .pv-main{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;}
+#photoViewer .pv-ok{display:flex;gap:12px;align-items:center;background:#e6f8ec;border-radius:12px;padding:10px 12px;color:#0f6b34;font-weight:800;margin:30px 0 8px;line-height:1.6;}
+#photoViewer .pv-ok.warn{background:#fff3d6;color:#8a5a00;}
+#photoViewer .pv-ok img{width:54px;max-height:80px;object-fit:cover;object-position:top;border-radius:5px;box-shadow:none;flex:none;}
+#photoViewer .pv-st{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px dashed #d9c891;font-weight:600;line-height:1.7;}
+#photoViewer .pv-st:last-of-type{border-bottom:0;}
+#photoViewer .pv-n{flex:none;width:32px;height:32px;border-radius:50%;background:#1b2440;color:#e9cf7a;font-weight:800;display:flex;align-items:center;justify-content:center;}
+#photoViewer kbd{direction:ltr;unicode-bidi:isolate;display:inline-block;background:#fff;border:1.5px solid #1b2440;border-bottom-width:3px;border-radius:6px;padding:0 7px;font-family:inherit;font-weight:800;font-size:.9em;}
+#photoViewer .pv-sbtns{display:flex;gap:8px;margin-top:12px;}
+#photoViewer .pv-sbtns button{flex:1;margin:0;border-radius:12px;padding:10px;font-weight:800;}
+#photoViewer .pv-again{background:#25D366;background-image:none;border-color:#25D366;color:#fff;}
+#photoViewer .pv-done{background:#fff;background-image:none;border:1.5px solid #d9c891;color:#1b2440;}
 #userAvatar{display:inline-flex;flex:none;border-radius:50%;box-shadow:0 0 0 2px var(--gold),0 0 0 4px rgba(255,255,255,.12);}
 #userAvatar .avatar{background:linear-gradient(135deg,#e9cf7a,var(--gold)) !important;color:#1b2440 !important;}
 .user-text{text-align:start;line-height:1.25;min-width:0;}
@@ -4322,7 +4350,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '16-Dec-2026 D';
+const APP_VERSION = '16-Dec-2026 E';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -12505,7 +12533,24 @@ function openPhotoViewer(src, name, opts){
   const fileName = (String(name||'').trim().replace(/[\\/:*?"<>|]+/g,'') || 'صورة') + '.png';
   const v = document.createElement('div');
   v.id = 'photoViewer';
-  v.innerHTML = `<img src="${escHtml(src)}" alt="">
+  const WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+  const PC = !(IS_ANDROID || IS_IOS);
+  if(opts.wa) v.innerHTML = `<div class="pv-sheet">
+    <button class="pv-x pv-close" title="قفل" aria-label="قفل">✕</button>
+    ${name ? `<div class="pv-name">${escHtml(name)}</div>` : ''}
+    <div class="pv-main">
+      <img src="${escHtml(src)}" alt="">
+      <button class="primary pv-wa">${WA_SVG} ${PC ? 'ابعتها على واتساب ويب' : 'ابعتها على واتساب'}</button>
+      <div class="pv-sec">
+        <button class="pv-copy"><span>📋</span>نسخ</button>
+        <button class="pv-save"><span>💾</span>حفظ</button>
+        ${navigator.share ? '<button class="pv-share"><span>📤</span>مشاركة</button>' : ''}
+      </div>
+      <div class="pv-msg"></div>
+    </div>
+    <div class="pv-steps" hidden></div>
+  </div>`;
+  else v.innerHTML = `<img src="${escHtml(src)}" alt="">
     ${name ? `<div class="pv-name">${escHtml(name)}</div>` : ''}
     <div class="pv-btns">
       ${opts.wa ? `<button class="primary pv-wa" title="إرسال الصورة على واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg> واتساب</button>` : ''}
@@ -12553,39 +12598,40 @@ function openPhotoViewer(src, name, opts){
       }catch(e){ if(e && e.name !== 'AbortError') msg.textContent = 'تعذّرت المشاركة على هذا الجهاز. يُرجى استخدام «حفظ الصورة» ثم إرسالها من الصور.'; }
       return;
     }
-    // computer: the system share list first (on Windows it lists the WhatsApp app, which sends the picture itself)
-    try{
-      const file = waFile || new File([await photoToPngBlob(src)], fileName, { type:'image/png' });
-      if(navigator.share && (!navigator.canShare || navigator.canShare({ files:[file] }))){
-        await navigator.share({ files:[file] });
-        msg.textContent = 'تمام ✓';
-        return;
-      }
-    }catch(e){
-      if(e && e.name === 'AbortError') return;
-    }
-    // no share list here: copy the picture, then open WhatsApp
-    // with a chat list; the person picks the chat and pastes
-    const paste = '\u2066' + (/Mac/i.test(navigator.platform || navigator.userAgent) ? '⌘+V' : 'Ctrl+V') + '\u2069';
+    // computer: copy the picture, then open WhatsApp Web; the person picks the chat and pastes
+    // (WhatsApp Web doesn't let another site put a picture in it)
+    sendWeb();
+  });
+  const steps = v.querySelector('.pv-steps'), main = v.querySelector('.pv-main');
+  async function sendWeb(){
+    const mac = /Mac/i.test(navigator.platform || navigator.userAgent);
     let copied = false;
     try{
       if(!navigator.clipboard || typeof ClipboardItem === 'undefined') throw new Error('no clipboard');
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': photoToPngBlob(src) })]);
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': waFile ? Promise.resolve(waFile) : photoToPngBlob(src) })]);
       copied = true;
     }catch(e){
       try{
-        const url = URL.createObjectURL(await photoToPngBlob(src));
+        const url = URL.createObjectURL(waFile || await photoToPngBlob(src));
         const a = document.createElement('a'); a.href = url; a.download = fileName;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(()=>URL.revokeObjectURL(url), 4000);
       }catch(e2){}
     }
-    msg.textContent = copied
-      ? `✓ تم نسخ الصورة. في واتساب: اختر المحادثة، ثم اضغط ${paste} للصق الصورة، ثم اضغط «إرسال».`
-      : 'تم حفظ الصورة في التنزيلات. في واتساب: اختر المحادثة، ثم أرفق الصورة المحفوظة (📎)، ثم اضغط «إرسال».';
-    const caption = String(opts.caption || name || '').slice(0, 200);
-    waOpen('https://wa.me/' + (caption ? '?text=' + encodeURIComponent(caption) : ''));
-  });
+    const keys = `<kbd>${mac ? '⌘' : 'Ctrl'}</kbd> + <kbd>V</kbd>`;
+    steps.innerHTML = `<div class="pv-ok${copied ? '' : ' warn'}"><img src="${escHtml(src)}" alt="">
+        <div>${copied ? '✓ الصورة اتنسخت، وواتساب ويب اتفتح في تاب جنب البرنامج' : '✓ الصورة اتحفظت في التنزيلات، وواتساب ويب اتفتح في تاب جنب البرنامج'}</div></div>
+      <div class="pv-st"><div class="pv-n">١</div><div>اختار الشخص أو الجروب اللي هتبعتله</div></div>
+      ${copied
+        ? `<div class="pv-st"><div class="pv-n">٢</div><div>دوس في خانة الكتابة وبعدين ${keys}</div></div>`
+        : `<div class="pv-st"><div class="pv-n">٢</div><div>دوس 📎 واختار الصورة من التنزيلات</div></div>`}
+      <div class="pv-st"><div class="pv-n">٣</div><div>الصورة هتظهر، دوس «إرسال» ➤</div></div>
+      <div class="pv-sbtns"><button class="pv-again">افتح واتساب ويب تاني</button><button class="pv-done">تمام</button></div>`;
+    steps.hidden = false; main.hidden = true;
+    steps.querySelector('.pv-again').addEventListener('click', ()=>sendWeb());
+    steps.querySelector('.pv-done').addEventListener('click', close);
+    try{ window.open('https://web.whatsapp.com/', 'khodam_whatsapp'); }catch(e){}
+  }
   const sh = v.querySelector('.pv-share');
   if(sh) sh.addEventListener('click', async ()=>{
     try{
@@ -13363,8 +13409,8 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n67', d: '16-Dec-2026', text: '💬 شاشة صورة المشاركة (قصة اليوم، القراءات، النوتة، الترانيم) بقت كارت واحد مرتب: الصورة، وتحتها زرار أخضر كبير "ابعتها على واتساب"، وتحته نسخ وحفظ ومشاركة. على الكمبيوتر الزرار بينسخ الصورة ويفتح واتساب ويب، ويوريك ٣ خطوات: اختار المحادثة، Ctrl+V، إرسال.' },
   { id: 'n66', d: '16-Dec-2026', text: '🍷 شريط الآية اللي فوق بقى أرضيته نبيتي جوه إطار دهبي.' },
-  { id: 'n65', d: '16-Dec-2026', text: '💬 زرار "واتساب" في صورة المشاركة على الكمبيوتر بقى يفتح قايمة المشاركة بتاعة ويندوز على طول: تختار منها WhatsApp والمحادثة والصورة تتبعت من غير Ctrl+V.' },
   { id: 'n64', d: '16-Dec-2026', text: '✨ الجزء اللي فوق بقى بطاقة واحدة شيك: الآية، واللوجو واسم الاجتماع وصورتك، وتحتهم شريط ذهبي فيه التحية والساعة والتاريخ والجو والجرس والخروج. ولما تنزل في الصفحة بيظهر فوق شريط صغير ثابت فيه الاسم والساعة وصورتك والجرس.' },
   { id: 'n63', d: '16-Dec-2026', text: '💬 في صورة المشاركة (قصة اليوم، القراءات، النوتة، الترانيم) زرار أخضر جديد "واتساب". على الكمبيوتر بينسخ الصورة ويفتح واتساب، تختار المحادثة وتدوس Ctrl+V وبعدين إرسال. وعلى الموبايل بيفتح قايمة المشاركة على طول واختار منها واتساب.' },
   { id: 'n62', d: '15-Dec-2026', admin: true, text: '🖨️ في "طباعة البيانات" بقى فيه اختيار "⚠️ من غير اجتماع"، علشان تطبع الناس اللي لسه متحطوش في اجتماع.' },
