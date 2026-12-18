@@ -1763,6 +1763,23 @@ html[data-theme="dark"] #hySheet .pick{background:#1c1411;border-color:#4a3a2a;}
 #usersList .user-row > .row-actions .profile-select{flex:1 1 150px;min-width:0;padding:6px 8px;}
 #usersList .user-row > .row-actions button{padding:5px 10px;font-size:.76rem;}
 #usersList .user-row > .row-actions .del-user{margin-inline-start:auto;}
+@media (min-width:561px){ #usersCard .set-usertools{display:flex;flex-wrap:wrap;} #usersCard .set-usertools input{flex:1 1 220px;} }
+#usersCard #kickAllBtn{color:#7a2230;border-color:#c99aa3;}
+#usersList .user-seen{font-size:.72rem;color:var(--muted);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;}
+#usersList .user-seen .on{color:#2e7d4f;font-weight:700;display:inline-flex;align-items:center;gap:4px;}
+#usersList .user-seen .on i{width:7px;height:7px;border-radius:50%;background:#2fb36b;display:inline-block;}
+#usersList .lo-ctl{flex:1 1 100%;padding-bottom:10px;margin-bottom:2px;border-bottom:1px dashed var(--line);}
+#usersList .lo-h{font-weight:800;font-size:.86rem;color:var(--ink);margin-bottom:4px;}
+#usersList .lo-lbl{font-size:.76rem;font-weight:700;color:var(--ink);margin-bottom:5px;}
+#usersList .lo-seg{display:flex;flex-wrap:wrap;gap:6px;}
+#usersList .row-actions .lo-seg button{border-radius:999px;padding:4px 12px;font-size:.76rem;background:var(--card);border:1px solid var(--line);color:var(--ink);}
+#usersList .row-actions .lo-seg button.sel{background:#1f2a4a;color:#f3d77a;border-color:#1f2a4a;font-weight:700;}
+#usersList .row-actions .lo-kick{display:block;width:100%;margin-top:10px;padding:8px 10px;font-size:.84rem;font-weight:800;border-radius:10px;background:#7a2230;color:#fff;border:none;}
+#usersList .lo-hint{font-size:.7rem;color:var(--muted);margin-top:5px;line-height:1.6;}
+html[data-theme="dark"] #usersCard #kickAllBtn{color:#f0a7b3;border-color:#8a4a56;}
+html[data-theme="dark"] #usersList .row-actions .lo-seg button.sel{background:#C9A227;color:#1f2a4a;border-color:#C9A227;}
+html[data-theme="dark"] #usersList .user-seen .on{color:#6fd39a;}
+@media (max-width:560px){ #usersCard .set-usertools{grid-template-columns:1fr 1fr;} }
 #usersList .edit-panel:not([style*="none"]){margin:-2px 0 4px;padding:10px 12px !important;border:1px solid var(--gold);border-top:none;border-radius:0 0 12px 12px;background:var(--hi);}
 @media(max-width:560px){
   #usersCard .set-usertools{grid-template-columns:1fr 1fr;}
@@ -2820,6 +2837,7 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
       <button type="button" class="ghost" id="deviceActBtn" title="كود يفتح البرنامج على موبايل جديد من غير باسورد الخدمة">📱 تفعيل جهاز جديد</button>
       <button type="button" class="ghost" id="joinLinkBtn" title="لينك تبعته للخادم يسجّل بياناته ويختار كلمة السر، وانت توافق">🔗 لينك تسجيل</button>
       <button type="button" class="ghost" id="svcPwBtn" title="يقفل البرنامج على كل الأجهزة، وتفعّل اللي انت عاوزه تاني بكود">🔑 تغيير باسورد الخدمة</button>
+      <button type="button" class="ghost" id="kickAllBtn" title="يخرّج كل اللي فاتحين البرنامج دلوقتي (ما عدا انت)">🚪 اخرّج الكل دلوقتي</button>
       <input type="text" id="userSearch" placeholder="🔍 دوّر على اسم">
     </div>
     <div id="joinPendingBox"></div>
@@ -4430,7 +4448,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '16-Dec-2026 F';
+const APP_VERSION = '18-Dec-2026 A';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -7233,6 +7251,7 @@ function diffUsers(before, after){
     const ch = [];
     if(b.role !== a.role) ch.push({ f:'النوع', from: roleLabelFor(b.role), to: roleLabelFor(a.role) });
     if((b.pwSetAt||'') !== (a.pwSetAt||'') || (b.password && a.password && b.password !== a.password)) ch.push({ f:'كلمة السر', from:'—', to:'اتغيّرت' });
+    if(idleMinOf(b) !== idleMinOf(a)) ch.push({ f:'الخروج التلقائي', from: 'بعد ' + idleLabel(idleMinOf(b)), to: 'بعد ' + idleLabel(idleMinOf(a)) });
     if(!!b.locked !== !!a.locked) ch.push({ f:'الحساب', from: b.locked ? 'مقفول 🔒' : 'مفتوح', to: a.locked ? 'مقفول 🔒 (٣ محاولات غلط)' : 'مفتوح' });
     if(JSON.stringify(allowedGroupsFor(b)) !== JSON.stringify(allowedGroupsFor(a))) ch.push({ f:'الاجتماعات المسموحة', from: allowedGroupsFor(b).map(groupName).join(' + '), to: allowedGroupsFor(a).map(groupName).join(' + ') });
     ALL_PERM_KEYS.forEach(k=>{
@@ -7555,7 +7574,8 @@ async function getPersonalLogin(){
   try{ return JSON.parse(result.value); }catch(e){ return null; }
 }
 async function setPersonalLogin(name){
-  try{ await window.storage.set(PERSONAL_LOGIN_KEY, JSON.stringify({ name, at: Date.now() }), false); }catch(e){}
+  ensureKickBase(name);
+  try{ await window.storage.set(PERSONAL_LOGIN_KEY, JSON.stringify({ name, at: Date.now(), kick: KICK_BASE }), false); }catch(e){}
 }
 // keeps the remembered login's "last used" time fresh while the app is being used
 let personalLoginTouched = 0;
@@ -8610,6 +8630,7 @@ document.getElementById('loginPasswordInput').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter') doLogin(document.getElementById('loginNameInput').value, e.target.value);
 });
 async function doLogout(reasonMsg){
+  KICK_BASE = null;
   await clearPersonalLogin();
   if(currentUser) auditLastUser = currentUser.name;
   try{ stopTeamChat(); }catch(e){}
@@ -8632,16 +8653,91 @@ async function doLogout(reasonMsg){
 
 document.getElementById('logoutBtn').addEventListener('click', ()=> doLogout());
 
-/* ---------- AUTO-LOGOUT AFTER INACTIVITY ---------- */
-const INACTIVITY_LIMIT_MS = 3 * 60 * 1000; // 3 minutes
-let inactivityTimer = null;
-function resetInactivityTimer(){
+/* ---------- AUTO-LOGOUT AFTER INACTIVITY ----------
+   Each account has its own time (u.idleMin, 3 to 20 minutes, set by the admin in the users list);
+   an account with none set keeps the old 3 minutes. */
+const IDLE_CHOICES = [3, 5, 10, 15, 20];
+const IDLE_DEFAULT_MIN = 3;
+const INACTIVITY_LIMIT_MS = IDLE_DEFAULT_MIN * 60 * 1000;
+function idleMinOf(u){ const m = u ? +u.idleMin : 0; return IDLE_CHOICES.includes(m) ? m : IDLE_DEFAULT_MIN; }
+function idleLimitMs(u){ return idleMinOf(u) * 60 * 1000; }
+function idleLabel(m){ return ({3:'٣ دقايق',5:'٥ دقايق',10:'١٠ دقايق',15:'١٥ دقيقة',20:'٢٠ دقيقة'})[m] || (m + ' دقيقة'); }
+let inactivityTimer = null, inactivityLast = 0;
+function resetInactivityTimer(force){
   if(!currentUser) return; // only track while logged in
+  // mousemove fires many times a second: re-arming once a second is plenty
+  if(force !== true && Date.now() - inactivityLast < 1000 && inactivityTimer) return;
+  inactivityLast = Date.now();
   touchPersonalLogin();
   if(inactivityTimer) clearTimeout(inactivityTimer);
+  const m = idleMinOf(currentUser);
   inactivityTimer = setTimeout(()=>{
-    doLogout('تم تسجيل خروجك تلقائيًا بعد ٣ دقائق من عدم الاستخدام.');
-  }, INACTIVITY_LIMIT_MS);
+    doLogout('تم تسجيل خروجك تلقائيًا بعد ' + idleLabel(m) + ' من عدم الاستخدام.');
+  }, m * 60 * 1000);
+}
+
+/* ---------- ADMIN SIGNS SOMEONE OUT ----------
+   Shared doc khodam_kicks = { u: { name: {id, by, at} }, all: {id, by, at} }. A device remembers the ids
+   it saw when its user signed in (KICK_BASE, also kept in the remembered login so a closed app counts too);
+   a new id for its user, or a new "everyone" id from someone else, signs it out. Ids, not times, so a
+   phone with a wrong clock still goes out. */
+const KICKS_KEY = 'khodam_kicks';
+let KICKS = { u:{}, all:null }, KICK_BASE = null, kicksWatching = false;
+function kickIds(name){ return { u: (KICKS.u && KICKS.u[name] && KICKS.u[name].id) || '', all: (KICKS.all && KICKS.all.id) || '' }; }
+function ensureKickBase(name){ if(!KICK_BASE || KICK_BASE.name !== name) KICK_BASE = Object.assign({ name }, kickIds(name)); }
+async function loadKicks(){
+  try{
+    const r = await window.storage.get(KICKS_KEY, true);
+    const v = r && r.value ? JSON.parse(r.value) : null;
+    KICKS = { u: (v && v.u) || {}, all: (v && v.all) || null };
+  }catch(e){}
+}
+function checkKicked(){
+  if(!currentUser || !KICK_BASE || KICK_BASE.name !== currentUser.name) return;
+  const now = kickIds(currentUser.name);
+  const mine = now.u && now.u !== KICK_BASE.u;
+  const all = now.all && now.all !== KICK_BASE.all && KICKS.all.by !== currentUser.name;
+  if(mine || all) doLogout('المدير سجّل خروجك من البرنامج. ادخل تاني بكلمة السر.');
+}
+function watchKicks(){
+  if(kicksWatching || !window.storage.watch) return;
+  kicksWatching = true;
+  try{ window.storage.watch(KICKS_KEY, ()=>{ loadKicks().then(checkKicked); }); }catch(e){}
+}
+// name = one account, '' = everyone but me
+async function kickUsers(name){
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const rec = { id, by: currentUser ? currentUser.name : '', at: Date.now() };
+  try{
+    await loadKicks();
+    if(name) KICKS.u[name] = rec; else KICKS.all = rec;
+    // forget kicks of deleted accounts so the doc stays small
+    Object.keys(KICKS.u).forEach(n=>{ if(!USERS.some(x=>x.name === n)) delete KICKS.u[n]; });
+    await window.storage.set(KICKS_KEY, JSON.stringify(KICKS), true);
+    // my own device keeps going after "everyone"
+    if(!name && currentUser && KICK_BASE) KICK_BASE.all = id;
+    auditPush({ area:'المستخدمين', action: name ? 'تسجيل خروج مستخدم' : 'تسجيل خروج الكل', target: name || 'الكل', changes:[] });
+    return true;
+  }catch(e){
+    console.error('kick failed', e);
+    alert('⚠️ ما اتبعتش. اتأكد من النت وجرّب تاني.');
+    return false;
+  }
+}
+// "online now / last seen" under each name in the users list, from the chat's presence docs
+function userSeenHtml(u){
+  const now = Date.now();
+  const p = chatOnlineCache.filter(x=>x && x.name === u.name).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+  const online = chatOnlineCache.some(x=>x && x.name === u.name && !x.out && now - (x.at||0) < CHAT_ONLINE_MS);
+  const seen = online ? '<span class="on"><i></i>متصل دلوقتي</span>'
+    : p && p.at ? `<span>آخر ظهور: ${escHtml(chatDay(p.at))} ${escHtml(chatTime(p.at))}</span>` : '';
+  return seen + `<span>⏱️ بيخرج بعد ${idleLabel(idleMinOf(u))}</span>`;
+}
+function refreshUsersSeen(){
+  document.querySelectorAll('#usersList [data-seen-for]').forEach(el=>{
+    const u = USERS.find(x=>x.name === el.dataset.seenFor);
+    if(u) el.innerHTML = userSeenHtml(u);
+  });
 }
 ['click','keydown','mousemove','touchstart','scroll'].forEach(evt=>{
   document.addEventListener(evt, resetInactivityTimer, {passive:true});
@@ -8666,6 +8762,11 @@ function applyUserSearch(){
   });
 }
 document.getElementById('userSearch').addEventListener('input', applyUserSearch);
+document.getElementById('kickAllBtn').addEventListener('click', async ()=>{
+  if(!confirm('تخرّج كل اللي فاتحين البرنامج دلوقتي؟\nكل واحد هيحتاج يكتب كلمة السر تاني. انت بس اللي هتفضل داخل.')) return;
+  const ok = await kickUsers('');
+  if(ok) alert('اتبعت ✓ كل اللي فاتحين البرنامج هيخرجوا في خلال ثواني.');
+});
 document.getElementById('newUserToggleBtn').addEventListener('click', ()=>{
   const f = document.getElementById('newUserForm');
   f.hidden = !f.hidden;
@@ -8685,10 +8786,18 @@ function renderUsersList(){
         ${u.locked ? `<span class="role-tag locked" title="اتقفل بعد ٣ محاولات غلط">🔒 مقفول</span>` : ''}
         <div class="perm-sum">${userSummaryHtml(u)}</div>
         ${u.role === 'user' ? `<div class="chips" style="margin-top:6px;">${allowedGroupsFor(u).map(gid=>`<span class="chip g-${gid}">${groupName(gid)}</span>`).join('')}</div>` : ''}
+        <div class="user-seen" data-seen-for="${escHtml(u.name)}">${userSeenHtml(u)}</div>
         <div class="added-by">أضافه: ${escHtml(u.addedBy || '—')}</div>
         <div class="user-mini">${u.role === 'user' ? allowedGroupsFor(u).map(groupName).join('، ') : 'كل الاجتماعات والصلاحيات'}</div>
       </div>
       <div class="row-actions">
+        <div class="lo-ctl">
+          <div class="lo-h">🚪 الخروج من البرنامج</div>
+          <div class="lo-lbl">يخرج لوحده لو ساب البرنامج:</div>
+          <div class="lo-seg">${IDLE_CHOICES.map(m=>`<button type="button" class="${idleMinOf(u)===m ? 'sel' : ''}" data-idle-min="${m}">${idleLabel(m)}</button>`).join('')}</div>
+          ${currentUser && u.name === currentUser.name ? `<div class="lo-hint">ده حسابك انت، والمدة بتتطبق عليك من دلوقتي.</div>`
+            : `<button type="button" class="lo-kick">🚪 اخرّجه دلوقتي</button><div class="lo-hint">بيخرج من على كل الأجهزة اللي فاتح منها في خلال ثواني، ولازم يكتب كلمة السر تاني.</div>`}
+        </div>
         <select class="profile-select" title="نوع المستخدم وصلاحياته">
           ${USER_PROFILES.filter(p=>p.id!=='custom' || profileOf(u)==='custom' || u.role==='user').map(p=>`<option value="${p.id}" ${profileOf(u)===p.id?'selected':''}>${p.id==='custom' ? 'مخصص… ⚙️' : p.label}</option>`).join('')}
         </select>
@@ -8718,6 +8827,28 @@ function renderUsersList(){
   });
   applyUserSearch();
   renderSettingsHub();
+  list.querySelectorAll('[data-idle-min]').forEach(btn=>{
+    btn.addEventListener('click', async e=>{
+      const name = e.target.closest('.user-row').dataset.name;
+      const u = USERS.find(x=>x.name === name); if(!u) return;
+      const m = +btn.dataset.idleMin;
+      if(idleMinOf(u) === m) return;
+      if(m === IDLE_DEFAULT_MIN) delete u.idleMin; else u.idleMin = m;
+      const ok = await saveUsers();
+      if(ok && currentUser && currentUser.name === name){ currentUser = u; resetInactivityTimer(true); }
+      renderUsersList();
+    });
+  });
+  list.querySelectorAll('.lo-kick').forEach(btn=>{
+    btn.addEventListener('click', async e=>{
+      const name = e.target.closest('.user-row').dataset.name;
+      if(!confirm(`تخرّج "${name}" من البرنامج دلوقتي؟\nهيتقفل البرنامج عنده على أي جهاز فاتح منه، وأي حاجة كان بيكتبها ومحفظهاش هتضيع.`)) return;
+      btn.disabled = true;
+      const ok = await kickUsers(name);
+      btn.disabled = false;
+      if(ok) alert(`اتبعت ✓ "${name}" هيخرج من البرنامج في خلال ثواني.`);
+    });
+  });
   list.querySelectorAll('.edit-user-groups').forEach(btn=>{
     btn.addEventListener('click', (e)=>{
       const name = e.target.closest('.user-row').dataset.name;
@@ -12964,15 +13095,19 @@ async function init(){
   APP_READY = true;
   setTimeout(joinImportInbox, 2500); setInterval(joinImportInbox, 90000);
   if(joinState()){ showJoinScreen(); return; }
+  await loadKicks(); watchKicks();
   const personal = await getPersonalLogin();
-  // closing the app doesn't stop the 3-minute auto-logout: after that the password (or face) is needed again,
-  // and a locked account never opens by itself
-  const fresh = personal && personal.at && Date.now() - personal.at < INACTIVITY_LIMIT_MS;
+  // closing the app doesn't stop the auto-logout (3 to 20 minutes, per account): after that the password
+  // (or face) is needed again, and a locked account never opens by itself
+  const pUser = personal && personal.name ? USERS.find(u=>u.name === personal.name) : null;
+  const fresh = personal && personal.at && Date.now() - personal.at < idleLimitMs(pUser);
   if(personal && personal.name && fresh){
-    const user = USERS.find(u=>u.name === personal.name);
+    const user = pUser;
     if(user && !(user.role !== 'admin' && user.locked)){
+      KICK_BASE = personal.kick && personal.kick.name === user.name ? personal.kick : null;
       currentUser = user; auditLastUser = user.name;
       hideLoginOverlay();
+      ensureKickBase(user.name); setTimeout(checkKicked, 0);
       try{ applyUserUI(); }catch(uiErr){ console.error('applyUserUI failed on auto-login', uiErr); reportProblem('login', 'الدخول التلقائي فشل والصفحة ما ظهرتش صح: ' + alertErrText(uiErr)); showLoginOverlay(); document.getElementById('loginNote').textContent = 'حصلت مشكلة في تحميل بياناتك، سجّل دخول تاني: ' + uiErr.message; }
       return;
     }
@@ -13076,7 +13211,7 @@ function startTeamChat(){
     chatMsgsCache = list.filter(m=>chatCanSee(m) && !isAlertMsg(m)); renderChatMsgs(); renderChatBadge(); renderAlertBell();
   },
     ()=>{ document.getElementById('chatMsgs').innerHTML = '<div class="chat-empty">الشات مش شغال دلوقتي. جرّب تفتح البرنامج تاني.</div>'; });
-  presenceUnsub = window.storage.presenceWatch(list=>{ chatOnlineCache = list; renderChatOnline(); renderChatTyping(); });
+  presenceUnsub = window.storage.presenceWatch(list=>{ chatOnlineCache = list; renderChatOnline(); renderChatTyping(); try{ refreshUsersSeen(); }catch(e){} });
   if(window.storage.chatSeenWatch) chatSeenUnsub = window.storage.chatSeenWatch(list=>{ chatSeenCache = list; renderChatMsgs(); });
   if(window.storage.chatPinWatch) chatPinUnsub = window.storage.chatPinWatch(v=>{ chatPinned = v; renderChatPin(); });
   sendPresence();
@@ -13089,17 +13224,23 @@ function stopTeamChat(){
   if(chatPinUnsub){ try{ chatPinUnsub(); }catch(e){} chatPinUnsub = null; }
   chatSeenCache = []; chatPinned = null; chatReplyTo = null; chatPeekLast = 0;
   if(presenceTimer){ clearInterval(presenceTimer); presenceTimer = null; }
-  if(chatStartedFor && window.storage.presenceDelete) window.storage.presenceDelete(presenceId(chatStartedFor)).catch(()=>{});
+  presenceOut(chatStartedFor);
   chatStartedFor = ''; chatMsgsCache = []; chatOnlineCache = []; alertsCache = []; renderAlertBell(); closeAlerts(); chatTypingAt = 0; chatTypingTo = '';
   const ty = document.getElementById('chatTyping'); if(ty) ty.innerHTML = '';
   const fab = document.getElementById('chatFab'); if(fab) fab.style.display = 'none';
   const pn = document.getElementById('chatPanel'); if(pn) pn.style.display = 'none';
 }
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible' && chatStartedFor) sendPresence(); });
-window.addEventListener('pagehide', ()=>{ if(chatStartedFor && window.storage.presenceDelete) window.storage.presenceDelete(presenceId(chatStartedFor)).catch(()=>{}); });
+// leaving keeps a small "out" record (instead of deleting it) so the admin can see when someone was last on
+function presenceOut(name){
+  if(!name || !window.storage.presenceSet) return;
+  const u = USERS.find(x=>x.name === name);
+  window.storage.presenceSet(presenceId(name), { name, role: u ? (u.role || '') : '', at: Date.now(), typing: 0, typingTo: '', out: true }).catch(()=>{});
+}
+window.addEventListener('pagehide', ()=>{ if(chatStartedFor) presenceOut(chatStartedFor); });
 function onlineNow(){
   const now = Date.now(), seen = new Set();
-  return chatOnlineCache.filter(p=>p && p.name && now - (p.at||0) < CHAT_ONLINE_MS && !seen.has(p.name) && seen.add(p.name))
+  return chatOnlineCache.filter(p=>p && p.name && !p.out && now - (p.at||0) < CHAT_ONLINE_MS && !seen.has(p.name) && seen.add(p.name))
     .sort((a,b)=> (currentUser && a.name === currentUser.name ? -1 : currentUser && b.name === currentUser.name ? 1 : a.name.localeCompare(b.name, 'ar')));
 }
 function renderChatOnline(){
@@ -13489,6 +13630,7 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n69', d: '18-Dec-2026', admin: true, text: '🚪 التحكم في الخروج: في شاشة المستخدمين، جوه كارت كل واحد تختار بعد قد إيه يخرج لوحده لو ساب البرنامج (من ٣ لـ ٢٠ دقيقة)، وزرار "اخرّجه دلوقتي" يقفل البرنامج عنده على أي جهاز في ثواني. وفيه زرار "اخرّج الكل دلوقتي" فوق القايمة، وجنب كل اسم بيبان هو متصل دلوقتي ولا آخر ظهور إمتى.' },
   { id: 'n68', d: '16-Dec-2026', text: '💎 الكارت اللي فوق اتعمل من جديد بشكل أنعم: أرضية كحلي عليها شبك دهبي خفيف، وشريط الآية بقى أزرق ملكي، والساعة بقت دهبي كبيرة على الكحلي، واللوجو وصورتك بقى ليهم نفس الحلقة الدهبي.' },
   { id: 'n67', d: '16-Dec-2026', text: '💬 شاشة صورة المشاركة (قصة اليوم، القراءات، النوتة، الترانيم) بقت كارت واحد مرتب: الصورة، وتحتها زرار أخضر كبير "ابعتها على واتساب"، وتحته نسخ وحفظ ومشاركة. على الكمبيوتر الزرار بينسخ الصورة ويفتح واتساب ويب، ويوريك ٣ خطوات: اختار المحادثة، Ctrl+V، إرسال.' },
   { id: 'n66', d: '16-Dec-2026', text: '🍷 شريط الآية اللي فوق بقى أرضيته نبيتي جوه إطار دهبي.' },
