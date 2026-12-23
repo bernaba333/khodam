@@ -2703,7 +2703,7 @@ html[data-theme="dark"] .rp-periods button.on{background:var(--gold);color:#1a23
 <section class="panel" id="panel-kfollow">
   <div class="card">
     <h2>متابعة الخدام <span class="kf-lock">🔒 للأدمن بس</span></h2>
-    <div class="follow-hint">الخدام بس (خدام الاجتماع). متابعتهم وأعياد ميلادهم وافتقادهم هنا، ومش بيظهروا لحد غيرك في الافتقاد وأعياد الميلاد.</div>
+    <div class="follow-hint">الخدام بس (خدام الاجتماع). متابعتهم وافتقادهم هنا ومش بيظهروا لحد غيرك. أعياد ميلادهم بس بتظهر لكل الخدام في الرئيسية.</div>
     <div class="kf-seg" id="kfSeg"></div>
     <div id="kfBody"></div>
   </div>
@@ -4448,7 +4448,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '18-Dec-2026 A';
+const APP_VERSION = '23-Dec-2026 A';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -10306,8 +10306,8 @@ document.getElementById('generateReportBtn').addEventListener('click', async ()=
     title = `أعياد ميلاد شهر ${monthNames[month]}`;
     const columns = ['اليوم','الاسم','التليفون'];
     // separate section per selected group, so each meeting's birthdays are listed on their own
-    // (the servants' meeting birthdays are the admin's, in "متابعة الخدام")
-    selectedGroups.filter(gid=>isAdmin() || gid !== SERVANTS_GID).forEach(gid=>{
+    // (the servants' meeting birthdays are printed by the admin and the supervisors)
+    selectedGroups.filter(gid=>isSupervisorOrAdmin() || gid !== SERVANTS_GID).forEach(gid=>{
       const members = activeServants().filter(s=>s.groups.includes(gid) && s.birthDate);
       const withDay = members.map(s=>{
         const b = parseBirth(s.birthDate) || {};
@@ -10971,7 +10971,7 @@ function birthdayRowHtml(u){
   const link = can('phones') ? waBirthdayLink(u.s) : '';
   const when = u.diffDays === 0 ? '🎉 النهارده' : (u.diffDays === 1 ? 'بكرة' : `${u.date.getDate()} ${AR_MONTHS[u.date.getMonth()+1]}`);
   const groupsTxt = (u.s.groups||[]).map(groupName).join(' + ');
-  const open = can('tabServants');
+  const open = can('tabServants') && personVisible(u.s);
   return `
     <div class="dash-list-row" style="align-items:center;gap:8px;">
       <div ${open ? `class="bday-open" data-open-person="${escHtml(u.s.id)}" role="button" tabindex="0" title="افتح بياناته"` : ''} style="display:flex;align-items:center;gap:10px;">${avatarHtml(u.s, 36)}<div>${escHtml(u.s.name)}<div class="meta">${groupsTxt ? escHtml(groupsTxt) : (isAdmin() ? '<span style="color:var(--wine);">⚠️ من غير اجتماع</span>' : '')}</div></div></div>
@@ -11009,12 +11009,14 @@ function bindOpenPerson(root){
 function renderDashboardBirthdays(){
   const el = document.getElementById('dashboardBirthdays');
   if(!el) return;
-  const list = upcomingBirthdays(30);
+  // everyone who has the dashboard sees the servants' birthdays too, whatever meetings they serve in
+  const list = upcomingBirthdays(30).concat(upcomingBirthdays(30, true))
+    .sort((a,b)=>a.diffDays-b.diffDays || a.s.name.localeCompare(b.s.name,'ar'));
   if(list.length === 0){
     el.innerHTML = '<div class="empty-note">مفيش أعياد ميلاد في الـ٣٠ يوم الجايين (أو تاريخ الميلاد مش متسجّل)</div>';
   } else {
     const expanded = el.dataset.expanded === '1';
-    el.innerHTML = list.slice(0, expanded ? 30 : 3).map(birthdayRowHtml).join('')
+    el.innerHTML = list.slice(0, expanded ? list.length : 3).map(birthdayRowHtml).join('')
       + (list.length > 3 ? `<button class="ghost show-all-toggle" id="bdayToggle">${expanded ? 'عرض أقل' : `عرض الكل (${list.length})`}</button>` : '');
     const t = document.getElementById('bdayToggle');
     if(t) t.addEventListener('click', ()=>{ el.dataset.expanded = expanded ? '0' : '1'; renderDashboardBirthdays(); });
@@ -13630,6 +13632,7 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n70', d: '23-Dec-2026', text: '🎂 أعياد ميلاد الخدام بقت ظاهرة للكل في الرئيسية، مع "أعياد الميلاد الجاية"، وبتطلع للمشرفين كمان في تقرير أعياد الميلاد.' },
   { id: 'n69', d: '18-Dec-2026', admin: true, text: '🚪 التحكم في الخروج: في شاشة المستخدمين، جوه كارت كل واحد تختار بعد قد إيه يخرج لوحده لو ساب البرنامج (من ٣ لـ ٢٠ دقيقة)، وزرار "اخرّجه دلوقتي" يقفل البرنامج عنده على أي جهاز في ثواني. وفيه زرار "اخرّج الكل دلوقتي" فوق القايمة، وجنب كل اسم بيبان هو متصل دلوقتي ولا آخر ظهور إمتى.' },
   { id: 'n68', d: '16-Dec-2026', text: '💎 الكارت اللي فوق اتعمل من جديد بشكل أنعم: أرضية كحلي عليها شبك دهبي خفيف، وشريط الآية بقى أزرق ملكي، والساعة بقت دهبي كبيرة على الكحلي، واللوجو وصورتك بقى ليهم نفس الحلقة الدهبي.' },
   { id: 'n67', d: '16-Dec-2026', text: '💬 شاشة صورة المشاركة (قصة اليوم، القراءات، النوتة، الترانيم) بقت كارت واحد مرتب: الصورة، وتحتها زرار أخضر كبير "ابعتها على واتساب"، وتحته نسخ وحفظ ومشاركة. على الكمبيوتر الزرار بينسخ الصورة ويفتح واتساب ويب، ويوريك ٣ خطوات: اختار المحادثة، Ctrl+V، إرسال.' },
