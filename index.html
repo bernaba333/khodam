@@ -4448,7 +4448,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '23-Dec-2026 A';
+const APP_VERSION = '23-Dec-2026 B';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -8566,6 +8566,11 @@ function applyTabGating(){
   document.querySelectorAll('nav.tabs button').forEach(btn=>{
     const permKey = tabMap[btn.dataset.tab];
     if(btn.dataset.tab === 'spirit' || btn.dataset.tab === 'hymns'){ btn.style.display = ''; return; } // everyone
+    if(btn.dataset.tab === 'kfollow'){ // servants follow-up: the admin only
+      btn.style.display = isAdmin() ? '' : 'none';
+      if(!isAdmin() && btn.classList.contains('active')) activeHidden = true;
+      return;
+    }
     if(!permKey){ // settings: admin (supervisors see only the ready-made messages there)
       btn.style.display = isSupervisorOrAdmin() ? '' : 'none';
       if(!isSupervisorOrAdmin() && btn.classList.contains('active')) activeHidden = true;
@@ -13632,6 +13637,7 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n71', d: '23-Dec-2026', admin: true, text: '🔒 زرار "متابعة الخدام" اتشال من عند المشرفين، وبقى يظهر للمدير بس.' },
   { id: 'n70', d: '23-Dec-2026', text: '🎂 أعياد ميلاد الخدام بقت ظاهرة للكل في الرئيسية، مع "أعياد الميلاد الجاية"، وبتطلع للمشرفين كمان في تقرير أعياد الميلاد.' },
   { id: 'n69', d: '18-Dec-2026', admin: true, text: '🚪 التحكم في الخروج: في شاشة المستخدمين، جوه كارت كل واحد تختار بعد قد إيه يخرج لوحده لو ساب البرنامج (من ٣ لـ ٢٠ دقيقة)، وزرار "اخرّجه دلوقتي" يقفل البرنامج عنده على أي جهاز في ثواني. وفيه زرار "اخرّج الكل دلوقتي" فوق القايمة، وجنب كل اسم بيبان هو متصل دلوقتي ولا آخر ظهور إمتى.' },
   { id: 'n68', d: '16-Dec-2026', text: '💎 الكارت اللي فوق اتعمل من جديد بشكل أنعم: أرضية كحلي عليها شبك دهبي خفيف، وشريط الآية بقى أزرق ملكي، والساعة بقت دهبي كبيرة على الكحلي، واللوجو وصورتك بقى ليهم نفس الحلقة الدهبي.' },
