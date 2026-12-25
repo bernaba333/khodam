@@ -652,6 +652,10 @@ img.zoomable{cursor:zoom-in;}
 #photoViewer .pv-x:hover{background:#e5d8b5;}
 #photoViewer .pv-sheet .pv-wa{width:100%;justify-content:center;font-size:1.1rem;padding:12px;border-radius:14px;margin:4px 0 0;}
 #photoViewer .pv-wa svg path{fill:#fff;}
+#photoViewer .pv-wa2{width:100%;margin:0;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;background-image:none;border:1.5px solid #25D366;border-radius:14px;padding:9px;color:#0f6b34;font-weight:700;font-size:.95rem;box-shadow:none;cursor:pointer;}
+#photoViewer .pv-wa2:hover{background:#eefbf2;}
+#photoViewer .pv-wa2 svg{width:20px;height:20px;flex:none;}
+#photoViewer .pv-wa2 svg path{fill:#25D366;}
 #photoViewer .pv-sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;width:100%;}
 #photoViewer .pv-sec button{margin:0;background:#fff;background-image:none;border:1.5px solid #d9c891;border-radius:12px;padding:7px 4px;color:#1b2440;font-weight:700;font-size:.9rem;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;}
 #photoViewer .pv-sec button span{font-size:1.25rem;line-height:1.2;}
@@ -4448,7 +4452,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '25-Dec-2026 A';
+const APP_VERSION = '25-Dec-2026 B';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -12503,7 +12507,11 @@ function openMonthPost(iso){
       const title = postOneIso
         ? sel.options[sel.selectedIndex].textContent.replace('🎤', '').trim()
         : `بوستر ${POST_DAY_NAMES[postDay]} — ${PROG_MONTHS[postMonth]} ${postMonth >= 9 ? progYear : progYear + 1}`;
-      openPhotoViewer(URL.createObjectURL(await postBlob()), title, { wa: true });
+      // one meeting whose speaker has a saved number: offer that chat directly (only to who may see phones)
+      const row = postOneIso ? postMonthRows(progYear, postDay, postMonth).rows.find(x=>isoDate(x.d) === postOneIso) : null;
+      const spk = row && canPhones() ? String(row.it.speaker || '').trim() : '';
+      const num = spk ? waNumber(speakerPhone(spk)) : '';
+      openPhotoViewer(URL.createObjectURL(await postBlob()), title, { wa: true, to: num ? { name: spk, num } : null });
       return;
     }
     const file = new File([await postBlob()], postFileName(), { type:'image/jpeg' });
@@ -12764,12 +12772,16 @@ function openPhotoViewer(src, name, opts){
   v.id = 'photoViewer';
   const WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
   const PC = !(IS_ANDROID || IS_IOS);
+  // opts.to = { name, num }: computer only, a first button that opens this person's WhatsApp chat
+  const to = PC && opts.wa && opts.to && opts.to.num ? opts.to : null;
+  const toName = to ? (/^ال/.test(to.name) ? 'لل' + to.name.slice(2) : 'ل' + to.name) : '';
   if(opts.wa) v.innerHTML = `<div class="pv-sheet">
     <button class="pv-x pv-close" title="قفل" aria-label="قفل">✕</button>
     ${name ? `<div class="pv-name">${escHtml(name)}</div>` : ''}
     <div class="pv-main">
       <img src="${escHtml(src)}" alt="">
-      <button class="primary pv-wa">${WA_SVG} ${PC ? 'ابعتها على واتساب ويب' : 'ابعتها على واتساب'}</button>
+      ${to ? `<button class="primary pv-wa pv-wa-to">${WA_SVG} ابعتها ${escHtml(toName)}</button>
+      <button class="pv-wa2">${WA_SVG} اختار حد تاني أو جروب</button>` : `<button class="primary pv-wa">${WA_SVG} ${PC ? 'ابعتها على واتساب ويب' : 'ابعتها على واتساب'}</button>`}
       <div class="pv-sec">
         <button class="pv-copy"><span>📋</span>نسخ</button>
         <button class="pv-save"><span>💾</span>حفظ</button>
@@ -12829,10 +12841,12 @@ function openPhotoViewer(src, name, opts){
     }
     // computer: copy the picture, then open WhatsApp Web; the person picks the chat and pastes
     // (WhatsApp Web doesn't let another site put a picture in it)
-    sendWeb();
+    sendWeb(to);
   });
+  const wa2 = v.querySelector('.pv-wa2');
+  if(wa2) wa2.addEventListener('click', ()=>sendWeb());
   const steps = v.querySelector('.pv-steps'), main = v.querySelector('.pv-main');
-  async function sendWeb(){
+  async function sendWeb(chat){
     const mac = /Mac/i.test(navigator.platform || navigator.userAgent);
     let copied = false;
     try{
@@ -12848,18 +12862,20 @@ function openPhotoViewer(src, name, opts){
       }catch(e2){}
     }
     const keys = `<kbd>${mac ? '⌘' : 'Ctrl'}</kbd> + <kbd>V</kbd>`;
+    const where = chat ? `ومحادثة ${escHtml(chat.name)} اتفتحت في واتساب ويب` : 'وواتساب ويب اتفتح في تاب جنب البرنامج';
+    const n = chat ? ['', '١', '٢'] : ['١', '٢', '٣'];
     steps.innerHTML = `<div class="pv-ok${copied ? '' : ' warn'}"><img src="${escHtml(src)}" alt="">
-        <div>${copied ? '✓ الصورة اتنسخت، وواتساب ويب اتفتح في تاب جنب البرنامج' : '✓ الصورة اتحفظت في التنزيلات، وواتساب ويب اتفتح في تاب جنب البرنامج'}</div></div>
-      <div class="pv-st"><div class="pv-n">١</div><div>اختار الشخص أو الجروب اللي هتبعتله</div></div>
+        <div>${copied ? '✓ الصورة اتنسخت، ' + where : '✓ الصورة اتحفظت في التنزيلات، ' + where}</div></div>
+      ${chat ? '' : `<div class="pv-st"><div class="pv-n">${n[0]}</div><div>اختار الشخص أو الجروب اللي هتبعتله</div></div>`}
       ${copied
-        ? `<div class="pv-st"><div class="pv-n">٢</div><div>دوس في خانة الكتابة وبعدين ${keys}</div></div>`
-        : `<div class="pv-st"><div class="pv-n">٢</div><div>دوس 📎 واختار الصورة من التنزيلات</div></div>`}
-      <div class="pv-st"><div class="pv-n">٣</div><div>الصورة هتظهر، دوس «إرسال» ➤</div></div>
-      <div class="pv-sbtns"><button class="pv-again">افتح واتساب ويب تاني</button><button class="pv-done">تمام</button></div>`;
+        ? `<div class="pv-st"><div class="pv-n">${n[1]}</div><div>دوس في خانة الكتابة وبعدين ${keys}</div></div>`
+        : `<div class="pv-st"><div class="pv-n">${n[1]}</div><div>دوس 📎 واختار الصورة من التنزيلات</div></div>`}
+      <div class="pv-st"><div class="pv-n">${n[2]}</div><div>الصورة هتظهر، دوس «إرسال» ➤</div></div>
+      <div class="pv-sbtns"><button class="pv-again">${chat ? 'افتح المحادثة تاني' : 'افتح واتساب ويب تاني'}</button><button class="pv-done">تمام</button></div>`;
     steps.hidden = false; main.hidden = true;
-    steps.querySelector('.pv-again').addEventListener('click', ()=>sendWeb());
+    steps.querySelector('.pv-again').addEventListener('click', ()=>sendWeb(chat));
     steps.querySelector('.pv-done').addEventListener('click', close);
-    try{ window.open('https://web.whatsapp.com/', 'khodam_whatsapp'); }catch(e){}
+    try{ window.open(chat ? 'https://web.whatsapp.com/send?phone=' + chat.num : 'https://web.whatsapp.com/', 'khodam_whatsapp'); }catch(e){}
   }
   const sh = v.querySelector('.pv-share');
   if(sh) sh.addEventListener('click', async ()=>{
@@ -13648,6 +13664,7 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n73', d: '25-Dec-2026', text: '💬 مشاركة بوستر الاجتماع على الكمبيوتر بقى فيها زرار يفتح محادثة المتكلم على رقمه المتسجل على طول، والصورة منسوخة وجاهزة للزق.' },
   { id: 'n72', d: '25-Dec-2026', text: '🖼️ زرار "مشاركة" في البوستر على الكمبيوتر بقى يفتح نفس شاشة قصة اليوم: ابعته على واتساب ويب، أو انسخه، أو احفظه.' },
   { id: 'n71', d: '23-Dec-2026', admin: true, text: '🔒 زرار "متابعة الخدام" اتشال من عند المشرفين، وبقى يظهر للمدير بس.' },
   { id: 'n70', d: '23-Dec-2026', text: '🎂 أعياد ميلاد الخدام بقت ظاهرة للكل في الرئيسية، مع "أعياد الميلاد الجاية"، وبتطلع للمشرفين كمان في تقرير أعياد الميلاد.' },
