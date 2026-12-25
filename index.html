@@ -4448,7 +4448,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '23-Dec-2026 B';
+const APP_VERSION = '25-Dec-2026 A';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -12489,12 +12489,23 @@ function openMonthPost(iso){
   document.getElementById('postMonthSel').addEventListener('change', e=>{ postMonth = Number(e.target.value); postOneIso = ''; fillOne(); renderMonthPost(); });
   document.getElementById('postOneSel').addEventListener('change', e=>{ postOneIso = e.target.value; renderMonthPost(); });
   wrap.querySelectorAll('.post-theme').forEach(b=>b.addEventListener('click', ()=>{ postTheme = b.dataset.t; renderMonthPost(); }));
+  // computer: the share card (WhatsApp Web / copy / save) works in every browser; phone: only where files can be shared
+  const postOnPC = !(IS_ANDROID || IS_IOS);
+  if(postOnPC) document.getElementById('postShareBtn').style.display = 'inline-block';
   try{
     if(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'])], 'x.jpg', { type:'image/jpeg' })] }))
       document.getElementById('postShareBtn').style.display = 'inline-block';
   }catch(e){}
   document.getElementById('postShareBtn').addEventListener('click', async ()=>{
     if(!postCanvas) return;
+    if(postOnPC){
+      const sel = document.getElementById('postOneSel');
+      const title = postOneIso
+        ? sel.options[sel.selectedIndex].textContent.replace('🎤', '').trim()
+        : `بوستر ${POST_DAY_NAMES[postDay]} — ${PROG_MONTHS[postMonth]} ${postMonth >= 9 ? progYear : progYear + 1}`;
+      openPhotoViewer(URL.createObjectURL(await postBlob()), title, { wa: true });
+      return;
+    }
     const file = new File([await postBlob()], postFileName(), { type:'image/jpeg' });
     try{ await navigator.share({ files:[file] }); }catch(e){ if(e && e.name !== 'AbortError') alert('المشاركة مااشتغلتش. استخدم "حفظ الصورة" وابعتها من الصور.'); }
   });
@@ -13637,6 +13648,7 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n72', d: '25-Dec-2026', text: '🖼️ زرار "مشاركة" في البوستر على الكمبيوتر بقى يفتح نفس شاشة قصة اليوم: ابعته على واتساب ويب، أو انسخه، أو احفظه.' },
   { id: 'n71', d: '23-Dec-2026', admin: true, text: '🔒 زرار "متابعة الخدام" اتشال من عند المشرفين، وبقى يظهر للمدير بس.' },
   { id: 'n70', d: '23-Dec-2026', text: '🎂 أعياد ميلاد الخدام بقت ظاهرة للكل في الرئيسية، مع "أعياد الميلاد الجاية"، وبتطلع للمشرفين كمان في تقرير أعياد الميلاد.' },
   { id: 'n69', d: '18-Dec-2026', admin: true, text: '🚪 التحكم في الخروج: في شاشة المستخدمين، جوه كارت كل واحد تختار بعد قد إيه يخرج لوحده لو ساب البرنامج (من ٣ لـ ٢٠ دقيقة)، وزرار "اخرّجه دلوقتي" يقفل البرنامج عنده على أي جهاز في ثواني. وفيه زرار "اخرّج الكل دلوقتي" فوق القايمة، وجنب كل اسم بيبان هو متصل دلوقتي ولا آخر ظهور إمتى.' },
