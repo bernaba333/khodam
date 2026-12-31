@@ -4452,7 +4452,7 @@ let remoteKnownRev = -1;
 let dataDirty = false;
 let saveRunner = null;
 
-const APP_VERSION = '25-Dec-2026 B';
+const APP_VERSION = '31-Dec-2026 A';
 document.querySelectorAll('.app-version').forEach(el=>{ el.textContent = 'إصدار البرنامج: ' + APP_VERSION; });
 function setSaveStatus(state){
   let el = document.getElementById('saveStatus');
@@ -13664,6 +13664,7 @@ document.getElementById('alertBellBtn').addEventListener('click', openAlerts);
 // items with "يتعرض / يتلغي" and the choices are shared in NEWS_REVIEW_KEY.
 // Add each new item at the top with a new id; d = the day it starts showing; admin:true = admins only (no review).
 const WHATS_NEW = [
+  { id: 'n74', d: '31-Dec-2026', text: '🎵 شاشة الترانيم بقى فيها قسم جديد "ترانيم خارج الكتاب" للترانيم اللي مش في الكتاب المطبوع، وأول ترنيمة فيه "قدام الأيقونة إيماني أكيد".' },
   { id: 'n73', d: '25-Dec-2026', text: '💬 مشاركة بوستر الاجتماع على الكمبيوتر بقى فيها زرار يفتح محادثة المتكلم على رقمه المتسجل على طول، والصورة منسوخة وجاهزة للزق.' },
   { id: 'n72', d: '25-Dec-2026', text: '🖼️ زرار "مشاركة" في البوستر على الكمبيوتر بقى يفتح نفس شاشة قصة اليوم: ابعته على واتساب ويب، أو انسخه، أو احفظه.' },
   { id: 'n71', d: '23-Dec-2026', admin: true, text: '🔒 زرار "متابعة الخدام" اتشال من عند المشرفين، وبقى يظهر للمدير بس.' },
@@ -15277,18 +15278,20 @@ async function spRenderStory(body, d){
    The hymn book «فلنسبح الرب» lives in hymns.json next to this page (n, t = title, c = section,
    b = blocks: k 'v' verse / 'q' chorus, n = verse number, l = lines; "×2" marks a repeat).
    It's fetched only when the screen opens, so the app stays light and nothing is read from Firebase.
+   Section 'out' = ترانيم خارج الكتاب: hymns that are not in the printed book (numbers from 256 up).
    Favourites, recent hymns and font size are kept on the device. */
 let HY = null, hyLoading = null, hyQ = '', hyCat = 'all', hyOpen = 0, hyShowAll = false, hyView = 'book', hyFrom = 'book';
 function hyNorm(s){
   return String(s||'').replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
     .replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-ي0-9٠-٩\s]/g,' ').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ').trim();
 }
+const hyIsOut = h=>h.c === 'out';
 function hyLoad(){
   if(HY) return Promise.resolve(HY);
   if(!hyLoading) hyLoading = fetch('hymns.json?v=' + encodeURIComponent(typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''))
     .then(r=>{ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(j=>{
-      j.h.forEach(h=>{ h._t = hyNorm(h.t); h._s = hyNorm(h.b.map(b=>b.l.join(' ')).join(' ')); h._ns = (h._t + h._s).replace(/ /g,''); });
+      j.h.forEach(h=>{ h._t = hyNorm(h.t); h._s = hyNorm(h.b.map(b=>b.l.join(' ')).join(' ') + (hyIsOut(h) ? ' ترانيم خارج الكتاب' : '')); h._ns = (h._t + h._s).replace(/ /g,''); });
       HY = j; return j;
     }).catch(e=>{ hyLoading = null; throw e; });
   return hyLoading;
@@ -15349,7 +15352,7 @@ async function renderHymns(){
     try{ await hyLoad(); }
     catch(e){ body.innerHTML = '<div class="hy-empty">معرفناش نفتح كتاب الترانيم دلوقتي. اتأكد إن النت شغال وجرّب تاني.<br><br><button class="ghost" onclick="renderHymns()">🔄 جرّب تاني</button></div>'; return; }
   }
-  document.getElementById('hySub').textContent = `كتاب ترانيم أسرة الأنبا بولا والعائلة المقدسة · ${HY.h.length} ترنيمة`;
+  document.getElementById('hySub').textContent = `كتاب ترانيم أسرة الأنبا بولا والعائلة المقدسة · ${HY.h.filter(h=>!hyIsOut(h)).length} ترنيمة${HY.h.some(hyIsOut) ? ' · و' + hyCountWord(HY.h.filter(hyIsOut).length) + ' من خارج الكتاب' : ''}`;
   if(!HYS && !hysLoading) hysLoad().then(()=>{ hyRenderTabs(); if(hyView === 'sets' && !hyOpen) hyRenderSets(body); }).catch(()=>{});
   if(hyOpen) return hyRenderOne(body, hyGet(hyOpen));
   if(hyView === 'sets') return hyRenderSets(body);
@@ -15362,8 +15365,8 @@ function hyRenderTabs(){
   box.innerHTML = `<button type="button" data-hyview="book" class="${hyView === 'book' ? 'on' : ''}">📖 كل الترانيم</button>`
     + `<button type="button" data-hyview="sets" class="${hyView === 'sets' ? 'on' : ''}">🎶 ترانيم الاجتماع${next ? `<small>${next}</small>` : ''}</button>`;
 }
-const HY_CAT_ICONS = { all:'📖', fav:'⭐', new:'🎉', xmas:'🌟', fast:'🌿', cross:'✝️', res:'🕊️', mary:'👑', saints:'🛡️', gen:'🎵' };
-const HY_CAT_SHORT = { new:'رأس السنة', xmas:'الميلاد', fast:'الصوم', cross:'الآلام', res:'القيامة', mary:'العدرا', saints:'القديسين', gen:'عامة' };
+const HY_CAT_ICONS = { all:'📖', fav:'⭐', new:'🎉', xmas:'🌟', fast:'🌿', cross:'✝️', res:'🕊️', mary:'👑', saints:'🛡️', gen:'🎵', out:'📜' };
+const HY_CAT_SHORT = { new:'رأس السنة', xmas:'الميلاد', fast:'الصوم', cross:'الآلام', res:'القيامة', mary:'العدرا', saints:'القديسين', gen:'عامة', out:'خارج الكتاب' };
 function hyRenderChips(){
   const box = document.getElementById('hyChips');
   const counts = {}; HY.h.forEach(h=>{ counts[h.c] = (counts[h.c]||0) + 1; });
@@ -15393,14 +15396,18 @@ function hyRenderList(body){
     const rec = hyLs('khodam_hy_recent', []).map(hyGet).filter(Boolean);
     if(rec.length) html += `<div class="hy-lh">آخر حاجة فتحتها</div><div class="hy-list">${rec.map(h=>hyRow(h)).join('')}</div>`;
   }
-  html += `<div class="hy-lh">${q ? 'نتيجة البحث' : escHtml(catTitle)}<small>${list.length ? hyCountWord(list.length) : ''}</small></div>`;
-  if(!list.length){
+  // in a search, hymns from outside the book get their own heading under the book's results
+  const outs = q && hyCat === 'all' ? list.filter(hyIsOut) : [];
+  if(outs.length) list = list.filter(h=>!hyIsOut(h));
+  if(list.length || !outs.length) html += `<div class="hy-lh">${q ? 'نتيجة البحث' : escHtml(catTitle)}<small>${list.length ? hyCountWord(list.length) : ''}</small></div>`;
+  if(!list.length && !outs.length){
     html += `<div class="hy-list"><div class="hy-empty">${q ? 'مالقيناش ترنيمة فيها الكلام ده. جرّب كلمة تانية أو جزء من الكلمة.' : hyCat === 'fav' ? 'لسه ما عندكش ترانيم في المفضلة. افتح أي ترنيمة ودوس ☆ فوق.' : 'مفيش ترانيم هنا.'}</div></div>`;
-  }else{
+  }else if(list.length){
     const cap = hyShowAll || q ? list.length : 60;
     html += `<div class="hy-list">${list.slice(0, cap).map(h=>hyRow(h, marks)).join('')}</div>`;
     if(list.length > cap) html += `<button class="ghost hy-more" type="button" id="hyMore">اعرض الباقي (${list.length - cap})</button>`;
   }
+  if(outs.length) html += `<div class="hy-lh">ترانيم خارج الكتاب<small>${hyCountWord(outs.length)}</small></div><div class="hy-list">${outs.map(h=>hyRow(h, marks)).join('')}</div>`;
   if(q) html += '<div class="hy-note">مش لازم تكتب الهمزة أو التاء المربوطة صح… هيلاقيها برضه 👌 وتقدر تكتب رقم الترنيمة.</div>';
   body.innerHTML = html;
   const more = document.getElementById('hyMore'); if(more) more.onclick = ()=>{ hyShowAll = true; hyRenderList(body); };
@@ -15705,7 +15712,7 @@ async function hyShareImage(h){
   ctx.font = "700 32px 'Cairo', sans-serif"; ctx.fillStyle = '#B0822C'; ctx.fillText('🎵 ترنيمة ' + h.n, W/2, y + 30); y += 46;
   ctx.font = "700 64px 'Amiri', serif"; ctx.fillStyle = '#7A2E2E';
   headLines.forEach(l=>{ ctx.fillText(l, W/2, y + 66); y += 84; });
-  ctx.font = "600 27px 'Cairo', sans-serif"; ctx.fillStyle = '#857963'; ctx.fillText(`من كتاب «${HY ? HY.book : 'فلنسبح الرب'}»`, W/2, y + 48); y += 62;
+  ctx.font = "600 27px 'Cairo', sans-serif"; ctx.fillStyle = '#857963'; ctx.fillText(hyIsOut(h) ? 'ترانيم خارج الكتاب' : `من كتاب «${HY ? HY.book : 'فلنسبح الرب'}»`, W/2, y + 48); y += 62;
   ctx.font = "700 30px 'Cairo', sans-serif"; ctx.fillStyle = '#c8a75a'; ctx.fillText('✦     ✠     ✦', W/2, y + 44); y += 70;
   rows.forEach(r=>{
     if(r.gap){ y += gap; return; }
